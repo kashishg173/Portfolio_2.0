@@ -25,3 +25,8 @@ venv/
 
 #Docker
 *.log
+
+# Confidential / internal-only docs (do not push)
+[Project]*.md
+docs/architecture.md
+docs/product-design-brief.md
