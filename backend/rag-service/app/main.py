@@ -5,11 +5,11 @@ app = FastAPI(title="HireMe AI — RAG Service")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins = ["https://localhost:5173"],
+    allow_origins=["http://localhost:5173"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "sevice": "rag-service"}
+    return {"status": "ok", "service": "rag-service"}

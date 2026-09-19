@@ -17,7 +17,7 @@ services:
       timeout: 5s
       retries: 5
 
-  backend-api:
+  api-service:
     build:
       context: ../backend/api-service
     container_name: portfolio-backend-api
@@ -42,6 +42,24 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  llm-worker-service:
+    build:
+      context: ../backend/llm-worker-service
+    container_name: portfolio-llm-worker
+    restart: unless-stopped
+    env_file:
+      - ../backend/llm-worker-service/.env
+    depends_on:
+      redis:
+        condition: service_started
+
+  redis:
+    image: redis:7-alpine
+    container_name: portfolio-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
 
 volumes:
   pgdata:
