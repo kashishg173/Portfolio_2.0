@@ -27,6 +27,6 @@ venv/
 *.log
 
 # Confidential / internal-only docs (do not push)
-[Project]*.md
+\[Project\]*.md
 docs/architecture.md
 docs/product-design-brief.md
