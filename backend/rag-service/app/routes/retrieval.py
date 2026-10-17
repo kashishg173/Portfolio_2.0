@@ -1,11 +1,9 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.models import PortfolioDocument
-from app.services.embeddings import embed_text
+from app.services.retrieval import search_documents
 
 router = APIRouter(prefix="/internal/retrieval", tags=["retrieval"])
 
@@ -28,35 +26,22 @@ class SearchResult(BaseModel):
 @router.post("/search", response_model=list[SearchResult])
 def search(request: SearchRequest, db: Session = Depends(get_db)):
     """
-    Finds the portfolio_documents most relevant to the given query, using
-    pgvector cosine distance. Only approved, embedded documents are ever
-    eligible — this is the structural enforcement of the strict source
-    allow-list (an unapproved fact can never be retrieved or cited).
+    Finds the portfolio_documents most relevant to the given query. Only
+    approved, embedded documents are ever eligible — this is the structural
+    enforcement of the strict source allow-list (an unapproved fact can
+    never be retrieved or cited).
     """
-    query_vector = embed_text(request.query)
-
-    distance = PortfolioDocument.embedding.cosine_distance(query_vector)
-
-    rows = db.execute(
-        select(PortfolioDocument, distance.label("distance"))
-        .where(PortfolioDocument.is_approved.is_(True))
-        .where(PortfolioDocument.embedding.is_not(None))
-        .order_by(distance)
-        .limit(request.top_k)
-    ).all()
+    results = search_documents(db, request.query, request.top_k)
 
     return [
         SearchResult(
-            document_id=str(doc.id),
-            title=doc.title,
-            content=doc.content,
-            source_type=doc.source_type,
-            source_label=doc.source_label,
-            project_id=str(doc.project_id) if doc.project_id else None,
-            # pgvector gives cosine DISTANCE (0 = identical, 2 = opposite);
-            # convert to a similarity score (1 = identical) which is more
-            # intuitive to read and to show to a caller/UI later.
-            similarity=1 - distance_value,
+            document_id=str(r.document.id),
+            title=r.document.title,
+            content=r.document.content,
+            source_type=r.document.source_type,
+            source_label=r.document.source_label,
+            project_id=str(r.document.project_id) if r.document.project_id else None,
+            similarity=r.similarity,
         )
-        for doc, distance_value in rows
+        for r in results
     ]

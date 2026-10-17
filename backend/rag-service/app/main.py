@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routes import portfolio, retrieval
+from app.routes import portfolio, retrieval, chat
 
 app = FastAPI(title="HireMe AI — RAG Service")
 
@@ -14,6 +14,7 @@ app.add_middleware(
 
 app.include_router(portfolio.router)
 app.include_router(retrieval.router)
+app.include_router(chat.router)
 
 
 @app.get("/health")
