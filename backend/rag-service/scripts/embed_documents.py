@@ -5,24 +5,24 @@ that doesn't have one yet, using the free, local sentence-transformers model
 
     cd backend/rag-service
     source .venv/bin/activate
-    python -m scripts.embed_documents
+    RAG_SERVICE_URL=http://localhost:8001 python -m scripts.embed_documents
 
-Safe to re-run: only rows where `embedding IS NULL` are processed, so
+Talks to rag-service over HTTP rather than opening its own DB session —
+rag-service is the sole owner of the database, including for tooling like
+this (see docs/build-plan.md). Defaults to http://localhost:8001.
+
+Safe to re-run: only rows the API reports as unembedded are processed, so
 already-embedded rows are left untouched.
 """
 
-from dotenv import load_dotenv
+import os
 
-load_dotenv()
-
+import httpx
 from sentence_transformers import SentenceTransformer
-from sqlalchemy import select
 
-from app.db.session import SessionLocal
-from app.models import PortfolioDocument
-from app.models.portfolio import EMBEDDING_DIM
-
+RAG_SERVICE_URL = os.environ.get("RAG_SERVICE_URL", "http://localhost:8001")
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDING_DIM = 384  # must match app/models/portfolio.py's EMBEDDING_DIM
 
 
 def run():
@@ -34,11 +34,10 @@ def run():
         f"but the schema expects {EMBEDDING_DIM}. Check app/models/portfolio.py."
     )
 
-    db = SessionLocal()
-    try:
-        documents = db.scalars(
-            select(PortfolioDocument).where(PortfolioDocument.embedding.is_(None))
-        ).all()
+    with httpx.Client(base_url=RAG_SERVICE_URL, timeout=30.0) as client:
+        response = client.get("/internal/portfolio/documents/unembedded")
+        response.raise_for_status()
+        documents = response.json()
 
         if not documents:
             print("Nothing to do — every document already has an embedding.")
@@ -46,17 +45,18 @@ def run():
 
         print(f"Embedding {len(documents)} document(s)...")
 
-        texts = [doc.content for doc in documents]
+        texts = [doc["content"] for doc in documents]
         vectors = model.encode(texts, show_progress_bar=True, convert_to_numpy=True)
 
         for doc, vector in zip(documents, vectors):
-            doc.embedding = vector.tolist()
-            print(f"  embedded: {doc.title}")
+            response = client.put(
+                f"/internal/portfolio/documents/{doc['id']}/embedding",
+                json={"embedding": vector.tolist()},
+            )
+            response.raise_for_status()
+            print(f"  embedded: {doc['title']}")
 
-        db.commit()
-        print(f"\nDone. {len(documents)} document(s) embedded.")
-    finally:
-        db.close()
+    print(f"\nDone. {len(documents)} document(s) embedded.")
 
 
 if __name__ == "__main__":

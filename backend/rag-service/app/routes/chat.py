@@ -28,7 +28,12 @@ MIN_RELEVANT_SIMILARITY = 0.08
 
 class ChatRequest(BaseModel):
     message: str
-    top_k: int = Field(default=3, ge=1, le=10)
+    # Reverted from 3 back to 5 (2026-10-17 eval run): top_k=3 combined with
+    # MIN_RELEVANT_SIMILARITY=0.08 caused several clearly-answerable eval
+    # questions to be refused or matched to the wrong source — the correct
+    # chunk was sometimes outside the top 3. Costs more tokens per request;
+    # correctness took priority until retrieval is better calibrated.
+    top_k: int = Field(default=5, ge=1, le=10)
 
 
 class SourceCard(BaseModel):

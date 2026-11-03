@@ -4,20 +4,23 @@ knowledge base. Run with:
 
     cd backend/rag-service
     source .venv/bin/activate
-    python -m scripts.seed_portfolio
+    RAG_SERVICE_URL=http://localhost:8001 python -m scripts.seed_portfolio
 
-Safe to re-run: it upserts by `slug` (projects) / `title` (documents) rather
-than blindly inserting duplicates.
+Talks to rag-service over HTTP rather than opening its own DB session —
+rag-service is the sole owner of the database, including for tooling like
+this (see docs/build-plan.md). Defaults to http://localhost:8001, correct
+when rag-service is running via Docker Compose with the usual port mapping;
+override RAG_SERVICE_URL if it's running elsewhere.
+
+Safe to re-run: the API upserts by `slug` (projects) / `title` (documents)
+rather than blindly inserting duplicates.
 """
 
-from dotenv import load_dotenv
+import os
 
-load_dotenv()
+import httpx
 
-from sqlalchemy import select
-
-from app.db.session import SessionLocal
-from app.models import Project, PortfolioDocument
+RAG_SERVICE_URL = os.environ.get("RAG_SERVICE_URL", "http://localhost:8001")
 
 PROJECTS = [
     {
@@ -69,10 +72,17 @@ DOCUMENTS = [
     (
         "resume",
         "Resume / Summary",
-        "Who Kashish is",
-        "Kashish Gupta is a Software Engineer at xFanatical, working remotely, with a Bachelor of "
-        "Technology in Computer Science and Engineering from Madan Mohan Malaviya University of "
-        "Technology, Gorakhpur (2021-2025, CGPA 8.18).",
+        "Kashish's current role",
+        "Kashish Gupta's current role is Software Engineer at xFanatical, working remotely.",
+        None,
+    ),
+    (
+        "resume",
+        "Resume / Summary",
+        "Kashish's education",
+        "Kashish Gupta's educational background is a Bachelor of Technology in Computer Science "
+        "and Engineering from Madan Mohan Malaviya University of Technology, Gorakhpur "
+        "(2021-2025, CGPA 8.18).",
         None,
     ),
     (
@@ -124,7 +134,8 @@ DOCUMENTS = [
         "resume",
         "xFanatical / Software Engineer Trainee",
         "Trainee role at xFanatical: full-stack development",
-        "As a Software Engineer Trainee at xFanatical (May 2025 - August 2025, remote), Kashish built "
+        "Kashish's role before his current Software Engineer position was Software Engineer "
+        "Trainee at xFanatical (May 2025 - August 2025, remote). In that role, Kashish built "
         "full-stack applications using Vue.js, Vuetify, Node.js, Express.js, and MongoDB while "
         "learning enterprise software development practices in an Agile environment.",
         None,
@@ -226,11 +237,19 @@ DOCUMENTS = [
     (
         "resume",
         "Skills / Tools & Software Engineering",
-        "Tools and software engineering practices",
-        "Kashish uses Git, Docker, RabbitMQ, Postman, and Excel as tools. Software engineering "
-        "practices include data structures & algorithms, object-oriented programming (OOP), "
-        "microservices, Agile/Scrum, technical documentation, API design, and system design "
-        "fundamentals.",
+        "Development tools Kashish uses",
+        "The development tools Kashish uses day to day are Git, Docker, RabbitMQ, Postman, and "
+        "Excel.",
+        None,
+    ),
+    (
+        "resume",
+        "Skills / Tools & Software Engineering",
+        "Software engineering practices and methodology",
+        "Kashish follows the Agile/Scrum development methodology. His software engineering "
+        "practices and experience include data structures & algorithms, object-oriented "
+        "programming (OOP), microservices architecture, technical documentation, REST API design, "
+        "and system design fundamentals.",
         None,
     ),
     (
@@ -266,49 +285,29 @@ DOCUMENTS = [
 
 
 def run():
-    db = SessionLocal()
-    try:
-        slug_to_id = {}
-
+    with httpx.Client(base_url=RAG_SERVICE_URL, timeout=30.0) as client:
         for p in PROJECTS:
-            existing = db.scalar(select(Project).where(Project.slug == p["slug"]))
-            if existing:
-                for key, value in p.items():
-                    setattr(existing, key, value)
-                project = existing
-                print(f"Updated project: {p['slug']}")
-            else:
-                project = Project(**p)
-                db.add(project)
-                db.flush()
-                print(f"Inserted project: {p['slug']}")
-            slug_to_id[p["slug"]] = project.id
+            response = client.put("/internal/portfolio/projects", json=p)
+            response.raise_for_status()
+            action = "Inserted" if response.json()["created"] else "Updated"
+            print(f"{action} project: {p['slug']}")
 
         for source_type, source_label, title, content, project_slug in DOCUMENTS:
-            existing = db.scalar(select(PortfolioDocument).where(PortfolioDocument.title == title))
-            project_id = slug_to_id.get(project_slug) if project_slug else None
-            if existing:
-                existing.source_type = source_type
-                existing.source_label = source_label
-                existing.content = content
-                existing.project_id = project_id
-                print(f"Updated document: {title}")
-            else:
-                db.add(
-                    PortfolioDocument(
-                        source_type=source_type,
-                        source_label=source_label,
-                        title=title,
-                        content=content,
-                        project_id=project_id,
-                    )
-                )
-                print(f"Inserted document: {title}")
+            response = client.put(
+                "/internal/portfolio/documents",
+                json={
+                    "source_type": source_type,
+                    "source_label": source_label,
+                    "title": title,
+                    "content": content,
+                    "project_slug": project_slug,
+                },
+            )
+            response.raise_for_status()
+            action = "Inserted" if response.json()["created"] else "Updated"
+            print(f"{action} document: {title}")
 
-        db.commit()
-        print(f"\nDone. {len(PROJECTS)} projects, {len(DOCUMENTS)} documents seeded.")
-    finally:
-        db.close()
+    print(f"\nDone. {len(PROJECTS)} projects, {len(DOCUMENTS)} documents seeded.")
 
 
 if __name__ == "__main__":

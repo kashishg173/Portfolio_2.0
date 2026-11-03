@@ -1,9 +1,22 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Install CPU-only torch by itself first, with --no-deps. Confirmed via
+# `pip install --dry-run`: PyTorch's index hosts its own copies of common
+# packages (jinja2, sympy, networkx, filelock...), so even with
+# --extra-index-url pip can resolve torch's dependencies from that slow,
+# torch-only mirror instead of PyPI — that's what made earlier builds take
+# 10-20+ minutes. --no-deps stops that: only the torch wheel itself comes
+# from PyTorch's index, and the requirements.txt install below (plain PyPI)
+# supplies torch's actual dependencies, already pinned there anyway.
+# This also avoids the default (GPU/CUDA-enabled) torch build, which drags in
+# ~2GB of unusable NVIDIA CUDA libraries for a container with no GPU.
+RUN pip install --no-cache-dir --timeout 120 --retries 2 --no-deps \
+    --extra-index-url https://download.pytorch.org/whl/cpu \
+    torch==2.14.1+cpu
+RUN pip install --no-cache-dir --timeout 120 --retries 2 -r requirements.txt
 
 COPY . .
 

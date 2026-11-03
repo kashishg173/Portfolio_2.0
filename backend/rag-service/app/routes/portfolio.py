@@ -1,11 +1,12 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.models import Project
+from app.models import Project, PortfolioDocument
 
 router = APIRouter(prefix="/internal/portfolio", tags=["portfolio"])
 
@@ -26,6 +27,20 @@ def _project_to_dict(project: Project) -> dict:
     }
 
 
+def _document_to_dict(doc: PortfolioDocument) -> dict:
+    return {
+        "id": str(doc.id),
+        "source_type": doc.source_type,
+        "source_label": doc.source_label,
+        "project_id": str(doc.project_id) if doc.project_id else None,
+        "title": doc.title,
+        "content": doc.content,
+        "has_embedding": doc.embedding is not None,
+        "is_approved": doc.is_approved,
+        "version": doc.version,
+    }
+
+
 @router.get("/projects")
 def list_projects(db: Session = Depends(get_db)):
     """
@@ -43,3 +58,104 @@ def get_project(slug: str, db: Session = Depends(get_db)):
     if project is None:
         raise HTTPException(status_code=404, detail="Project not found")
     return _project_to_dict(project)
+
+
+class ProjectUpsertRequest(BaseModel):
+    slug: str
+    name: str
+    summary: str
+    architecture_notes: str | None = None
+    tradeoffs: str | None = None
+    tech_stack: list[str] = []
+    github_url: str | None = None
+    demo_url: str | None = None
+    is_featured: bool = False
+    display_order: int = 0
+
+
+@router.put("/projects")
+def upsert_project(request: ProjectUpsertRequest, db: Session = Depends(get_db)):
+    """
+    Admin-only content ingestion endpoint (upsert by slug) — this is what lets
+    portfolio material be updated without changing application code, per the
+    original requirements. Called by scripts/seed_portfolio.py, not by any
+    public-facing caller.
+    """
+    project = db.scalar(select(Project).where(Project.slug == request.slug))
+    if project is None:
+        project = Project(**request.model_dump())
+        db.add(project)
+        created = True
+    else:
+        for key, value in request.model_dump().items():
+            setattr(project, key, value)
+        created = False
+    db.commit()
+    db.refresh(project)
+    return {"created": created, "project": _project_to_dict(project)}
+
+
+class DocumentUpsertRequest(BaseModel):
+    source_type: str
+    source_label: str
+    title: str
+    content: str
+    project_slug: str | None = None
+
+
+@router.put("/documents")
+def upsert_document(request: DocumentUpsertRequest, db: Session = Depends(get_db)):
+    """Upsert by title. Clears any existing embedding on content change, so
+    embed_documents.py's "WHERE embedding IS NULL" picks it back up."""
+    project_id = None
+    if request.project_slug:
+        project = db.scalar(select(Project).where(Project.slug == request.project_slug))
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {request.project_slug}")
+        project_id = project.id
+
+    doc = db.scalar(select(PortfolioDocument).where(PortfolioDocument.title == request.title))
+    if doc is None:
+        doc = PortfolioDocument(
+            source_type=request.source_type,
+            source_label=request.source_label,
+            title=request.title,
+            content=request.content,
+            project_id=project_id,
+        )
+        db.add(doc)
+        created = True
+    else:
+        content_changed = doc.content != request.content
+        doc.source_type = request.source_type
+        doc.source_label = request.source_label
+        doc.content = request.content
+        doc.project_id = project_id
+        if content_changed:
+            doc.embedding = None
+        created = False
+    db.commit()
+    db.refresh(doc)
+    return {"created": created, "document": _document_to_dict(doc)}
+
+
+@router.get("/documents/unembedded")
+def list_unembedded_documents(db: Session = Depends(get_db)):
+    """Used by embed_documents.py to find rows needing a fresh embedding,
+    without that script needing its own direct DB session."""
+    docs = db.scalars(select(PortfolioDocument).where(PortfolioDocument.embedding.is_(None))).all()
+    return [_document_to_dict(d) for d in docs]
+
+
+class EmbeddingUpdateRequest(BaseModel):
+    embedding: list[float]
+
+
+@router.put("/documents/{document_id}/embedding")
+def set_document_embedding(document_id: uuid.UUID, request: EmbeddingUpdateRequest, db: Session = Depends(get_db)):
+    doc = db.get(PortfolioDocument, document_id)
+    if doc is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+    doc.embedding = request.embedding
+    db.commit()
+    return {"ok": True}

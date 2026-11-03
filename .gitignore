@@ -30,3 +30,4 @@ venv/
 \[Project\]*.md
 docs/architecture.md
 docs/product-design-brief.md
+docs/build-plan.md
