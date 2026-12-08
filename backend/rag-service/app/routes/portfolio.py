@@ -139,12 +139,34 @@ def upsert_document(request: DocumentUpsertRequest, db: Session = Depends(get_db
     return {"created": created, "document": _document_to_dict(doc)}
 
 
+@router.get("/documents")
+def list_documents(db: Session = Depends(get_db)):
+    """Lists every document, regardless of embedding status — used for admin/
+    cleanup tooling (e.g. finding orphaned rows after a title rename in
+    scripts/seed_portfolio.py) without needing direct DB access."""
+    docs = db.scalars(select(PortfolioDocument).order_by(PortfolioDocument.title)).all()
+    return [_document_to_dict(d) for d in docs]
+
+
 @router.get("/documents/unembedded")
 def list_unembedded_documents(db: Session = Depends(get_db)):
     """Used by embed_documents.py to find rows needing a fresh embedding,
     without that script needing its own direct DB session."""
     docs = db.scalars(select(PortfolioDocument).where(PortfolioDocument.embedding.is_(None))).all()
     return [_document_to_dict(d) for d in docs]
+
+
+@router.delete("/documents/{document_id}")
+def delete_document(document_id: uuid.UUID, db: Session = Depends(get_db)):
+    """Deletes a document by id — used for cleaning up orphaned rows left
+    behind when a seed script renames a title (upsert-by-title can't detect
+    that as the same row, so the old-titled row is otherwise never removed)."""
+    doc = db.get(PortfolioDocument, document_id)
+    if doc is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+    db.delete(doc)
+    db.commit()
+    return {"ok": True}
 
 
 class EmbeddingUpdateRequest(BaseModel):

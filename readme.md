@@ -1,26 +1,21 @@
 # HireMe AI
 
-Interactive AI portfolio — a small AI product, not a static site. See [docs/architecture.md](docs/architecture.md).
+Interactive AI portfolio with a RAG-backed "Ask Kashish" chat assistant. Vue 3 frontend, FastAPI services (api, rag, llm-worker), Postgres/pgvector, Redis, Gemini.
 
-## Services
-| Service | Path | Port | Stack |
-|---|---|---|---|
-| frontend | `frontend/` | 5173 | Vue 3 + Vite + Router + Pinia + Tailwind |
-| backend-api | `services/backend-api/` | 8000 | FastAPI |
-| rag-service | `services/rag-service/` | 8001 | FastAPI + pgvector |
+## Run
 
-## Local development
-\`\`\`bash
-# Frontend
-cd frontend && npm install && npm run dev
+Each service needs its `.env` (copy from the `.env.example` beside it; llm-worker needs `GEMINI_API_KEY`).
 
-# Backend services (each in its own venv)
-cd services/backend-api && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && uvicorn app.main:app --reload --port 8000
-cd services/rag-service && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && uvicorn app.main:app --reload --port 8001
+```bash
+# Start everything (from repo root)
+docker compose -f infra/docker-compose.yaml up --build -d
 
-# Or everything via Docker
-cd infra && docker compose up --build
-\`\`\`
+# First run only: create schema, seed content, embed
+docker compose -f infra/docker-compose.yaml exec rag-service alembic upgrade head
+cd backend/rag-service && source .venv/bin/activate
+python -m scripts.seed_portfolio && python -m scripts.embed_documents
+```
 
-## Status
-Week 1 — project scaffolding only. See architecture doc for the build sequence.
+Open http://localhost:5173.
+
+Stop: `docker compose -f infra/docker-compose.yaml down`

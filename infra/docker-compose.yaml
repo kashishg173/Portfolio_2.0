@@ -1,4 +1,19 @@
 services:
+  frontend:
+    build:
+      context: ../frontend
+    container_name: portfolio-frontend
+    restart: unless-stopped
+    env_file:
+      - ../frontend/.env
+    ports:
+      - "5173:5173"
+    volumes:
+      - ../frontend/src:/app/src
+      - ../frontend/public:/app/public
+    depends_on:
+      - api-service
+
   postgres:
     image: pgvector/pgvector:pg16
     container_name: portfolio-postgres

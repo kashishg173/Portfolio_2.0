@@ -24,22 +24,45 @@ RAG_SERVICE_URL = os.environ.get("RAG_SERVICE_URL", "http://localhost:8001")
 
 PROJECTS = [
     {
-        "slug": "lms-ai",
-        "name": "LMS AI — Multi-Tenant CRM & Lead Management Platform",
+        "slug": "hireme-ai",
+        "name": "HireMe AI — RAG-Powered Portfolio Assistant",
         "summary": (
-            "A multi-tenant CRM platform with 3 user roles, role-based access control (RBAC), "
-            "secure authentication, and end-to-end lead management workflows."
+            "This portfolio's own AI assistant: answers questions about my experience grounded in "
+            "verified portfolio content, with the retrieved sources shown under every answer."
         ),
         "architecture_notes": (
-            "Next.js/React frontend with a strongly typed client using TanStack React Query for "
-            "server-state management, talking to a FastAPI backend. Includes an AI CRM Copilot built "
-            "with Retrieval-Augmented Generation (RAG) that answers natural-language queries across "
-            "leads, employees, and activity logs while enforcing role-based permissions, plus an AI "
-            "Email Composer that generates personalized sales emails from CRM context with configurable "
-            "tone/length and automatic placeholder mapping."
+            "Vue 3 frontend talking to three FastAPI services: a public api-service, a rag-service "
+            "that owns the PostgreSQL + pgvector database (Alembic migrations, local "
+            "sentence-transformers all-MiniLM-L6-v2 embeddings, top-k vector retrieval), and an "
+            "llm-worker-service that generates grounded answers with Google Gemini. Includes an "
+            "evaluation harness (seeded eval questions and scored eval runs through the rag-service "
+            "API) used to tune retrieval settings. Runs locally via Docker Compose with Redis."
         ),
         "tradeoffs": None,
-        "tech_stack": ["Next.js", "React", "FastAPI", "TanStack React Query", "RAG"],
+        "tech_stack": ["Vue 3", "FastAPI", "PostgreSQL", "pgvector", "sentence-transformers", "Gemini", "Redis", "Docker"],
+        "github_url": None,
+        "demo_url": None,
+        "is_featured": True,
+        "display_order": 0,
+    },
+    {
+        "slug": "lms-ai",
+        "name": "LMS AI — Multi-Tenant AI CRM Platform",
+        "summary": (
+            "A multi-tenant AI-enabled CRM platform supporting 3 user roles, secure authentication, "
+            "and tenant-isolated access to business data."
+        ),
+        "architecture_notes": (
+            "Next.js/React frontend talking to a FastAPI backend (49 REST endpoints total, 8 "
+            "AI-specific), with MongoDB for both business data and embedding storage via PyMongo. "
+            "Includes an AI-powered RAG Q&A system using OpenAI LLMs and the text-embedding-3-small "
+            "model to retrieve relevant information from lead documents, profiles, and comments via "
+            "top-5 cosine-similarity search, with semantic query caching and tenant-scoped retrieval. "
+            "Also includes an AI Email Composer that generates personalized sales content using CRM "
+            "context, configurable generation parameters, and dynamic placeholder mapping."
+        ),
+        "tradeoffs": None,
+        "tech_stack": ["Python", "FastAPI", "Next.js", "React", "MongoDB", "OpenAI", "PyMongo", "NumPy", "Pydantic"],
         "github_url": "https://github.com/SaturnAI/LMS-AI-Frontend",
         "demo_url": "https://lmsai.saturnai.in/",
         "is_featured": True,
@@ -88,37 +111,47 @@ DOCUMENTS = [
     (
         "resume",
         "xFanatical / Software Engineer",
-        "Current role at xFanatical: Google Workspace integrations",
-        "As a Software Engineer at xFanatical (May 2025 - present, remote), Kashish designed and "
-        "implemented 10+ enterprise Google Workspace integrations using Google Admin SDK, Calendar "
-        "APIs, OAuth 2.0, IAM, and Google Cloud Platform to automate administrative workflows.",
+        "Current role at xFanatical: Service Account automation (key achievement)",
+        "Kashish's key achievement at xFanatical was contributing significantly to delivering a "
+        "high-risk Service Account automation capability — across research, technical design, "
+        "development, testing, and code reviews — to enable previously unsupported Google Workspace "
+        "automation use cases through domain-wide delegation.",
         None,
     ),
     (
         "resume",
         "xFanatical / Software Engineer",
-        "Current role at xFanatical: Service Account automation",
-        "Kashish architected and developed Service Account handling automations at xFanatical, "
-        "including domain-wide delegation, ACL management, validation, rollback mechanisms, and "
-        "secure permission handling.",
+        "Current role at xFanatical: Google Workspace integrations",
+        "As a Software Engineer at xFanatical (May 2025 - present, remote), Kashish designed and "
+        "implemented 10+ enterprise Google Workspace integrations using Google Admin SDK, Google "
+        "Workspace APIs, OAuth 2.0, and Google Cloud Platform to automate administrative workflows.",
         None,
     ),
     (
         "resume",
         "xFanatical / Software Engineer",
         "Current role at xFanatical: backend API development",
-        "Kashish designed, developed, and integrated 15+ RESTful APIs with MongoDB while building "
-        "scalable backend services using Node.js, Redis, RabbitMQ, asynchronous processing, "
-        "idempotency, and caching techniques.",
+        "Kashish designed and integrated 15+ REST APIs and backend services using Node.js, "
+        "Express.js, MongoDB, Redis, RabbitMQ, and Docker, applying asynchronous processing, "
+        "caching, idempotency, and scalable service patterns.",
         None,
     ),
     (
         "resume",
         "xFanatical / Software Engineer",
         "Current role at xFanatical: RAG and AI initiatives",
-        "Kashish contributed to AI initiatives at xFanatical by designing Retrieval-Augmented "
-        "Generation (RAG) architecture, semantic search workflows, metadata filtering, and vector "
-        "retrieval strategies for enterprise knowledge assistants.",
+        "Kashish contributed to the architecture of an enterprise AI assistant at xFanatical, "
+        "defining RAG workflows using LLMs, semantic search, embeddings, metadata filtering, vector "
+        "retrieval, and role-aware knowledge access.",
+        None,
+    ),
+    (
+        "resume",
+        "xFanatical / Software Engineer",
+        "Current role at xFanatical: technical research and proof-of-concepts",
+        "Kashish conducted technical research, feasibility studies, and proof-of-concepts across "
+        "Google Cloud, Google Admin APIs, Google Apps Script, AWS services, and enterprise "
+        "automation to validate platform capabilities and support feature development.",
         None,
     ),
     (
@@ -126,8 +159,8 @@ DOCUMENTS = [
         "xFanatical / Software Engineer",
         "Current role at xFanatical: documentation and process",
         "Kashish authored 10+ technical design documents, API contracts, implementation plans, and "
-        "migration strategies, while participating in Agile development, code reviews, testing, "
-        "debugging, and production issue resolution.",
+        "migration strategies, while contributing to code reviews, testing, debugging, Agile "
+        "delivery, and production issue resolution.",
         None,
     ),
     (
@@ -152,36 +185,51 @@ DOCUMENTS = [
     ),
     (
         "project",
+        "Project / HireMe AI",
+        "HireMe AI: RAG-powered portfolio assistant",
+        "HireMe AI is Kashish's portfolio assistant (the 'Ask Kashish' chat on this site). It answers "
+        "questions about Kashish's experience grounded in verified portfolio content and shows the "
+        "retrieved sources under every answer. It is built as a Vue 3 frontend and three FastAPI "
+        "services: a public API service, a RAG service that owns a PostgreSQL + pgvector database "
+        "and computes local sentence-transformers (all-MiniLM-L6-v2) embeddings for vector "
+        "retrieval, and an LLM worker that generates answers with Google Gemini. It includes an "
+        "evaluation harness of seeded questions and scored runs used to tune retrieval, and runs via "
+        "Docker Compose with Redis.",
+        "hireme-ai",
+    ),
+    (
+        "project",
         "Project / LMS AI",
-        "LMS AI: multi-tenant CRM platform",
-        "LMS AI is a multi-tenant CRM and lead management platform built with Next.js, React, and "
-        "FastAPI. It supports 3 user roles with role-based access control (RBAC), secure "
-        "authentication, and end-to-end lead management workflows.",
+        "LMS AI: multi-tenant AI CRM platform",
+        "LMS AI is a multi-tenant AI-enabled CRM platform supporting 3 user roles, secure "
+        "authentication, and tenant-isolated access to business data.",
         "lms-ai",
     ),
     (
         "project",
         "Project / LMS AI",
-        "LMS AI: RAG-powered CRM Copilot",
-        "LMS AI includes an AI CRM Copilot using Retrieval-Augmented Generation (RAG) to answer "
-        "natural-language queries across leads, employees, and activity logs, while enforcing "
-        "role-based permissions so users only see data they're authorized to access.",
+        "LMS AI: RAG Q&A system",
+        "LMS AI includes an AI-powered RAG Q&A system using OpenAI LLMs and the text-embedding-3-small "
+        "model to retrieve relevant information from lead documents, profiles, and comments using "
+        "top-5 cosine-similarity search.",
         "lms-ai",
     ),
     (
         "project",
         "Project / LMS AI",
         "LMS AI: AI Email Composer",
-        "LMS AI includes an AI Email Composer that generates personalized sales emails using CRM "
-        "context, with configurable tone and length, and automatic placeholder mapping.",
+        "LMS AI includes an AI Email Composer that generates personalized sales content using CRM "
+        "context, configurable generation parameters, and dynamic placeholder mapping.",
         "lms-ai",
     ),
     (
         "project",
         "Project / LMS AI",
-        "LMS AI: API and frontend architecture",
-        "LMS AI integrates 20+ REST APIs with a strongly typed frontend, using TanStack React Query "
-        "for scalable server-state management against a FastAPI backend.",
+        "LMS AI: API and backend architecture",
+        "LMS AI built 8 AI-specific REST endpoints as part of a 49-endpoint FastAPI platform, with "
+        "MongoDB-based embedding storage, semantic query caching, and tenant-scoped retrieval for "
+        "efficient and secure AI workflows. Built with FastAPI, Next.js, React, PyMongo, NumPy, "
+        "and Pydantic.",
         "lms-ai",
     ),
     (
@@ -204,52 +252,70 @@ DOCUMENTS = [
     ),
     (
         "resume",
-        "Skills / Languages & Frontend",
-        "Programming languages and frontend skills",
-        "Kashish's programming languages include Python, JavaScript, SQL, C, and C++. Frontend "
-        "skills include Vue.js, Vuetify, Pinia, HTML5, and CSS3.",
+        "Skills / Languages",
+        "Programming languages",
+        "Kashish's programming languages include Python, JavaScript, SQL, C, and C++.",
         None,
     ),
     (
         "resume",
-        "Skills / Backend & Databases",
-        "Backend and database skills",
-        "Kashish's backend skills include Node.js, Express.js, and REST API design. Database "
-        "experience includes MongoDB, MySQL, and Redis.",
+        "Skills / Backend & APIs",
+        "Backend and API skills",
+        "Kashish's backend skills include Node.js, Express.js, FastAPI, REST APIs, microservices, "
+        "asynchronous processing, and API design.",
         None,
     ),
     (
         "resume",
-        "Skills / Cloud & Google Workspace",
-        "Cloud and Google Workspace skills",
-        "Kashish has experience with Google Cloud Platform (GCP), Google Admin SDK, Google Workspace "
-        "APIs, Google Calendar API, OAuth 2.0, and IAM (Identity and Access Management).",
+        "Skills / AI & GenAI",
+        "AI and GenAI skills",
+        "Kashish's AI/GenAI experience includes LLMs, RAG, LangChain, LangGraph, semantic search, "
+        "embeddings, vector retrieval, machine learning, deep learning, BERT, and Streamlit.",
         None,
     ),
     (
         "resume",
-        "Skills / AI & Machine Learning",
-        "AI and machine learning skills",
-        "Kashish's AI/ML experience includes TensorFlow, BERT, Scikit-learn, OpenCV, Streamlit, "
-        "Pandas, NumPy, machine learning, deep learning, and large language models (LLMs).",
+        "Skills / Cloud & Infrastructure",
+        "Cloud and infrastructure skills",
+        "Kashish has experience with Google Cloud Platform (GCP), AWS, Docker, RabbitMQ, and Redis.",
         None,
     ),
     (
         "resume",
-        "Skills / Tools & Software Engineering",
+        "Skills / Security & Identity",
+        "Security and identity skills",
+        "Kashish's security and identity experience includes IAM, OAuth 2.0, RBAC, Service "
+        "Accounts, domain-wide delegation, and access control.",
+        None,
+    ),
+    (
+        "resume",
+        "Skills / Databases & Data",
+        "Database and data skills",
+        "Kashish's database and data experience includes MongoDB, MySQL, Pandas, and NumPy.",
+        None,
+    ),
+    (
+        "resume",
+        "Skills / Frontend",
+        "Frontend skills",
+        "Kashish's frontend skills include React, Next.js, Vue.js, Vuetify, and Pinia.",
+        None,
+    ),
+    (
+        "resume",
+        "Skills / Tools",
         "Development tools Kashish uses",
-        "The development tools Kashish uses day to day are Git, Docker, RabbitMQ, Postman, and "
-        "Excel.",
+        "The development tools Kashish uses day to day are Git and Postman.",
         None,
     ),
     (
         "resume",
-        "Skills / Tools & Software Engineering",
+        "Skills / Software Engineering",
         "Software engineering practices and methodology",
         "Kashish follows the Agile/Scrum development methodology. His software engineering "
-        "practices and experience include data structures & algorithms, object-oriented "
-        "programming (OOP), microservices architecture, technical documentation, REST API design, "
-        "and system design fundamentals.",
+        "practices and experience include object-oriented programming (OOP), system design, "
+        "technical documentation, testing, code reviews, and data structures & algorithms.",
         None,
     ),
     (
