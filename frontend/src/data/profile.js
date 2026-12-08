@@ -11,6 +11,10 @@ export const contactLinks = {
   resume: '/resume.pdf',
 }
 
+// Opens Gmail's compose window addressed to Kashish (works without a
+// desktop mail app, unlike mailto:).
+export const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contactLinks.email)}`
+
 export const story = {
   intro:
     'Software Engineer at xFanatical, working remotely since May 2025. I design and build backend services, ' +

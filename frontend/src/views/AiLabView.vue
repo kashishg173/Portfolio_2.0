@@ -34,7 +34,7 @@ const upcomingDemos = [
     </header>
 
     <div class="container-page pb-28">
-      <div class="day card relative -mt-32 p-6 sm:p-8">
+      <div class="relative -mt-32">
         <AskKashish />
       </div>
 

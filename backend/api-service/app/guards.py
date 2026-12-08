@@ -98,7 +98,17 @@ async def verify_turnstile(token: str | None, ip: str) -> None:
         raise HTTPException(status_code=403, detail="Human check failed — please refresh the page and try again.")
 
 
-async def enforce_rate_limit(ip: str) -> None:
+async def remaining_today(ip: str) -> int | None:
+    """Questions this visitor has left today (None if Redis is unreachable)."""
+    try:
+        used = await _redis.get(f"rl:d:{ip}:{datetime.now(timezone.utc):%Y%m%d}")
+    except redis.RedisError:
+        return None
+    return max(0, RATE_LIMIT_PER_DAY - int(used or 0))
+
+
+async def enforce_rate_limit(ip: str) -> int:
+    """Returns how many questions the visitor has left today."""
     """Fixed-window counters per minute and per UTC day. Fails CLOSED: if
     Redis is down we can't count, so we refuse rather than risk cost."""
     now = datetime.now(timezone.utc)
@@ -124,3 +134,4 @@ async def enforce_rate_limit(ip: str) -> None:
             detail="You're asking a little fast — please wait a minute and try again.",
             headers={"Retry-After": "60"},
         )
+    return max(0, RATE_LIMIT_PER_DAY - per_day)

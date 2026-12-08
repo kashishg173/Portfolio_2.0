@@ -1,10 +1,9 @@
 <script setup>
 import { ref } from 'vue'
 import ChapterHeading from './ChapterHeading.vue'
-import { contactLinks } from '../../data/profile'
+import { contactLinks, gmailComposeUrl as gmail } from '../../data/profile'
 
 const mailto = `mailto:${contactLinks.email}`
-const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contactLinks.email)}`
 const copied = ref(false)
 
 const links = [

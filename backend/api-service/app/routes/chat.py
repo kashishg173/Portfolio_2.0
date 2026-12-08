@@ -23,13 +23,13 @@ async def chat(body: ChatRequest, request: Request):
     # Cached answers cost nothing, so they skip the bot check and don't
     # count against the visitor's limit (clicking the suggested questions
     # shouldn't use up anyone's allowance).
+    ip = guards.client_ip(request)
     cached = await guards.cache_get(message)
     if cached is not None:
-        return cached
+        return {**cached, "remaining_today": await guards.remaining_today(ip)}
 
-    ip = guards.client_ip(request)
     await guards.verify_turnstile(body.turnstile_token, ip)
-    await guards.enforce_rate_limit(ip)
+    remaining = await guards.enforce_rate_limit(ip)
 
     try:
         result = await rag_service.chat(message)
@@ -38,4 +38,5 @@ async def chat(body: ChatRequest, request: Request):
 
     if result.get("status") in ("ok", "no_answer"):
         await guards.cache_set(message, result)
-    return result
+    # Per-visitor, so added after caching (the cache is shared by everyone).
+    return {**result, "remaining_today": remaining}
