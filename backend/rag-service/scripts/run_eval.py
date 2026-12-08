@@ -40,6 +40,8 @@ import time
 import httpx
 
 RAG_SERVICE_URL = os.environ.get("RAG_SERVICE_URL", "http://localhost:8001")
+# Must match rag-service's INTERNAL_API_TOKEN (compose default for local dev).
+AUTH_HEADERS = {"X-Internal-Token": os.environ.get("INTERNAL_API_TOKEN", "dev-internal-token")}
 NO_ANSWER_PHRASE = "I don't have verified information for that."
 
 # Gemini's free tier enforces a per-minute request limit (see
@@ -99,7 +101,7 @@ def score_one(client: httpx.Client, question: dict) -> tuple[bool, float, str, s
 
 
 def run(verbose: bool = False):
-    with httpx.Client(base_url=RAG_SERVICE_URL, timeout=30.0) as client:
+    with httpx.Client(base_url=RAG_SERVICE_URL, timeout=30.0, headers=AUTH_HEADERS) as client:
         response = client.get("/internal/eval/questions")
         response.raise_for_status()
         questions = response.json()

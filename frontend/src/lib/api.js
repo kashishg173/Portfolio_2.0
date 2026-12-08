@@ -11,7 +11,18 @@ async function request(path, options = {}) {
     ...options,
   })
   if (!response.ok) {
-    throw new Error(`API error ${response.status}: ${await response.text()}`)
+    // Surface the server's human-readable message (rate limits, etc.).
+    let detail = null
+    try {
+      const body = await response.json()
+      if (typeof body.detail === 'string') detail = body.detail
+    } catch {
+      /* non-JSON error body */
+    }
+    const error = new Error(`API error ${response.status}`)
+    error.status = response.status
+    error.detail = detail
+    throw error
   }
   return response.json()
 }
@@ -24,9 +35,9 @@ export function getProject(slug) {
   return request(`/api/projects/${slug}`)
 }
 
-export function sendChatMessage(message) {
+export function sendChatMessage(message, turnstileToken) {
   return request('/api/chat', {
     method: 'POST',
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, turnstile_token: turnstileToken }),
   })
 }

@@ -21,6 +21,8 @@ import os
 import httpx
 
 RAG_SERVICE_URL = os.environ.get("RAG_SERVICE_URL", "http://localhost:8001")
+# Must match rag-service's INTERNAL_API_TOKEN (compose default for local dev).
+AUTH_HEADERS = {"X-Internal-Token": os.environ.get("INTERNAL_API_TOKEN", "dev-internal-token")}
 
 PROJECTS = [
     {
@@ -351,7 +353,7 @@ DOCUMENTS = [
 
 
 def run():
-    with httpx.Client(base_url=RAG_SERVICE_URL, timeout=30.0) as client:
+    with httpx.Client(base_url=RAG_SERVICE_URL, timeout=30.0, headers=AUTH_HEADERS) as client:
         for p in PROJECTS:
             response = client.put("/internal/portfolio/projects", json=p)
             response.raise_for_status()

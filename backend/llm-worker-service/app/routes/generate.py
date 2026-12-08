@@ -1,14 +1,20 @@
-from fastapi import APIRouter
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 
-from app.services.llm import generate_answer
+from app.security import consume_daily_budget, require_internal_token
+from app.services.llm import LLMError, generate_answer
 
-router = APIRouter(prefix="/internal/generate", tags=["generate"])
+router = APIRouter(
+    prefix="/internal/generate",
+    tags=["generate"],
+    dependencies=[Depends(require_internal_token)],
+)
 
 
 class GenerateRequest(BaseModel):
-    question: str
-    context_chunks: list[str]
+    # Bounded so even a compromised caller can't send a huge (expensive) prompt.
+    question: str = Field(min_length=1, max_length=500)
+    context_chunks: list[str] = Field(max_length=10)
 
 
 class GenerateResponse(BaseModel):
@@ -19,10 +25,12 @@ class GenerateResponse(BaseModel):
 def generate(request: GenerateRequest):
     """
     Internal endpoint — called by rag-service only. This is the single place
-    in the system that talks to the LLM provider. When Pub/Sub decoupling is
-    added later (see docs/build-plan.md), this synchronous HTTP call is what
-    gets replaced by a queue consumer — the generate_answer() logic itself
-    does not need to change.
+    in the system that talks to the LLM provider, so the daily budget is
+    enforced here: nothing can reach Gemini without passing it.
     """
-    answer = generate_answer(question=request.question, context_chunks=request.context_chunks)
+    consume_daily_budget()
+    try:
+        answer = generate_answer(question=request.question, context_chunks=request.context_chunks)
+    except LLMError:
+        raise HTTPException(status_code=502, detail="llm_unavailable")
     return GenerateResponse(answer=answer)

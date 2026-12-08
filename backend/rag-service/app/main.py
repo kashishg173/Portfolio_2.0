@@ -1,22 +1,26 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+import os
+
+from fastapi import Depends, FastAPI
 
 from app.routes import portfolio, retrieval, chat, eval as eval_routes
+from app.security import require_internal_token
 from app.services.embeddings import _get_model
 
-app = FastAPI(title="HireMe AI — RAG Service")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+# Internal service: no CORS (browsers never call it directly — api-service
+# is the only public entry point). API docs only when explicitly enabled.
+_docs = os.environ.get("ENABLE_API_DOCS") == "1"
+app = FastAPI(
+    title="HireMe AI — RAG Service",
+    docs_url="/docs" if _docs else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if _docs else None,
 )
 
-app.include_router(portfolio.router)
-app.include_router(retrieval.router)
-app.include_router(chat.router)
-app.include_router(eval_routes.router)
+_internal = [Depends(require_internal_token)]
+app.include_router(portfolio.router, dependencies=_internal)
+app.include_router(retrieval.router, dependencies=_internal)
+app.include_router(chat.router)  # guarded on its own router
+app.include_router(eval_routes.router, dependencies=_internal)
 
 
 @app.on_event("startup")
