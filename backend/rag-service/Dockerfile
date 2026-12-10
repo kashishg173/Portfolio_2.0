@@ -18,6 +18,13 @@ RUN pip install --no-cache-dir --timeout 120 --retries 2 --no-deps \
     torch==2.14.1+cpu
 RUN pip install --no-cache-dir --timeout 120 --retries 2 -r requirements.txt
 
+# Bake the embedding model into the image so cold starts don't download
+# ~90MB from Hugging Face (slow, and rate-limited for anonymous requests).
+# Must match MODEL_NAME in app/services/embeddings.py.
+ENV HF_HOME=/opt/hf-cache
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+ENV HF_HUB_OFFLINE=1
+
 COPY . .
 
 EXPOSE 8080

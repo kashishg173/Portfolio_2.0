@@ -1,0 +1,7 @@
+# Keep secrets and local junk out of Cloud Build uploads.
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.git/
