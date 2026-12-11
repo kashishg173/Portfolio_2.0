@@ -24,6 +24,9 @@ async def chat(body: ChatRequest, request: Request):
     # count against the visitor's limit (clicking the suggested questions
     # shouldn't use up anyone's allowance).
     ip = guards.client_ip(request)
+    # Flood guard first (in memory): even cached answers cost a Redis read,
+    # so a bot hammering one question is stopped before touching Redis.
+    guards.chat_flood_limiter.hit(ip)
     cached = await guards.cache_get(message)
     if cached is not None:
         return {**cached, "remaining_today": await guards.remaining_today(ip)}

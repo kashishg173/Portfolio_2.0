@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { projectScreenshots, projectInternalDemos, projectCategories } from '../../data/profile'
+import { safeUrl } from '../../lib/safeUrl'
 
 const props = defineProps({
   project: { type: Object, required: true },
@@ -48,8 +49,8 @@ const detail = computed(() => `/projects/${props.project.slug}`)
           <div class="pcard__actions">
             <span class="pcard__cta">Case study <span aria-hidden="true">&rarr;</span></span>
             <RouterLink v-if="internalDemo" :to="internalDemo" class="pcard__aux">Try it live</RouterLink>
-            <a v-if="project.demo_url" :href="project.demo_url" target="_blank" rel="noopener" class="pcard__aux">Live site &#8599;</a>
-            <a v-if="project.github_url" :href="project.github_url" target="_blank" rel="noopener" class="pcard__aux">Source &#8599;</a>
+            <a v-if="safeUrl(project.demo_url)" :href="safeUrl(project.demo_url)" target="_blank" rel="noopener" class="pcard__aux">Live site &#8599;</a>
+            <a v-if="safeUrl(project.github_url)" :href="safeUrl(project.github_url)" target="_blank" rel="noopener" class="pcard__aux">Source &#8599;</a>
           </div>
         </div>
       </div>

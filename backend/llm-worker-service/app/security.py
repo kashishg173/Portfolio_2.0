@@ -13,6 +13,10 @@ import redis
 from fastapi import Header, HTTPException
 
 INTERNAL_API_TOKEN = os.environ.get("INTERNAL_API_TOKEN", "")
+# Fail CLOSED: a missing secret must stop the service from starting, never
+# silently disable auth.
+if not INTERNAL_API_TOKEN:
+    raise RuntimeError("INTERNAL_API_TOKEN is not set — refusing to start without service auth.")
 REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
 # Hard ceiling on Gemini calls per UTC day, across ALL visitors. This is the
 # backstop if per-IP limits are bypassed (many IPs, bot farms).
@@ -22,9 +26,8 @@ _redis = redis.Redis.from_url(REDIS_URL, socket_timeout=2, socket_connect_timeou
 
 
 def require_internal_token(x_internal_token: str = Header(default="")) -> None:
-    """Only rag-service may call this service. Skipped when no token is
-    configured (bare local runs); always set INTERNAL_API_TOKEN in deploys."""
-    if INTERNAL_API_TOKEN and not hmac.compare_digest(x_internal_token, INTERNAL_API_TOKEN):
+    """Only rag-service may call this service."""
+    if not hmac.compare_digest(x_internal_token, INTERNAL_API_TOKEN):
         raise HTTPException(status_code=401, detail="unauthorized")
 
 

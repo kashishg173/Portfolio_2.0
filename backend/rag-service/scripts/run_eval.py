@@ -42,6 +42,10 @@ import httpx
 RAG_SERVICE_URL = os.environ.get("RAG_SERVICE_URL", "http://localhost:8001")
 # Must match rag-service's INTERNAL_API_TOKEN (compose default for local dev).
 AUTH_HEADERS = {"X-Internal-Token": os.environ.get("INTERNAL_API_TOKEN", "dev-internal-token")}
+# Against the deployed (IAM-protected) rag-service, also send your Google
+# identity: export ID_TOKEN=$(gcloud auth print-identity-token)
+if os.environ.get("ID_TOKEN"):
+    AUTH_HEADERS["Authorization"] = f"Bearer {os.environ['ID_TOKEN']}"
 NO_ANSWER_PHRASE = "I don't have verified information for that."
 
 # Gemini's free tier enforces a per-minute request limit (see

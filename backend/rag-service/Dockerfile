@@ -21,7 +21,11 @@ RUN pip install --no-cache-dir --timeout 120 --retries 2 -r requirements.txt
 # Bake the embedding model into the image so cold starts don't download
 # ~90MB from Hugging Face (slow, and rate-limited for anonymous requests).
 # Must match MODEL_NAME in app/services/embeddings.py.
+# Unprivileged runtime user (code stays root-owned, read-only to the app).
+RUN useradd --system --uid 10001 --no-create-home app \
+    && mkdir -p /opt/hf-cache && chown app /opt/hf-cache
 ENV HF_HOME=/opt/hf-cache
+USER app
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
 ENV HF_HUB_OFFLINE=1
 

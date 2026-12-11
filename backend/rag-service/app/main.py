@@ -3,7 +3,7 @@ import os
 from fastapi import Depends, FastAPI
 
 from app.routes import portfolio, retrieval, chat, eval as eval_routes
-from app.security import require_internal_token
+from app.security import require_admin_routes, require_internal_token
 from app.services.embeddings import _get_model
 
 # Internal service: no CORS (browsers never call it directly — api-service
@@ -17,10 +17,12 @@ app = FastAPI(
 )
 
 _internal = [Depends(require_internal_token)]
-app.include_router(portfolio.router, dependencies=_internal)
-app.include_router(retrieval.router, dependencies=_internal)
+_admin = [Depends(require_internal_token), Depends(require_admin_routes)]
+app.include_router(portfolio.router, dependencies=_internal)  # write routes there are admin-gated individually
 app.include_router(chat.router)  # guarded on its own router
-app.include_router(eval_routes.router, dependencies=_internal)
+# Tooling-only routers: 404 unless ENABLE_ADMIN_ROUTES=1 (seeding windows).
+app.include_router(retrieval.router, dependencies=_admin)
+app.include_router(eval_routes.router, dependencies=_admin)
 
 
 @app.on_event("startup")

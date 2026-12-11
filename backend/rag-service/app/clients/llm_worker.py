@@ -2,6 +2,8 @@ import os
 
 import httpx
 
+from app.clients.gcp_auth import id_token_headers
+
 LLM_WORKER_URL = os.environ.get("LLM_WORKER_URL", "http://localhost:8002")
 INTERNAL_API_TOKEN = os.environ.get("INTERNAL_API_TOKEN", "")
 
@@ -20,16 +22,13 @@ def generate_answer(question: str, context_chunks: list[str]) -> str:
     deployable (and making the later swap to Pub/Sub a change in this one
     function, not a rewrite of retrieval or prompt logic)."""
     try:
-        with httpx.Client(
-            base_url=LLM_WORKER_URL,
-            timeout=25.0,
-            headers={"X-Internal-Token": INTERNAL_API_TOKEN},
-        ) as client:
+        headers = {"X-Internal-Token": INTERNAL_API_TOKEN, **id_token_headers(LLM_WORKER_URL)}
+        with httpx.Client(base_url=LLM_WORKER_URL, timeout=25.0, headers=headers) as client:
             response = client.post(
                 "/internal/generate",
                 json={"question": question, "context_chunks": context_chunks},
             )
-    except httpx.HTTPError as exc:
+    except Exception as exc:  # network errors, or failing to mint an ID token
         raise LLMUnavailable(str(exc)) from exc
 
     if response.status_code == 429:

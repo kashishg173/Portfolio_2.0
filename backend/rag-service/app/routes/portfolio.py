@@ -1,14 +1,16 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.models import Project, PortfolioDocument
+from app.security import require_admin_routes
 
 router = APIRouter(prefix="/internal/portfolio", tags=["portfolio"])
+_admin = [Depends(require_admin_routes)]
 
 
 def _project_to_dict(project: Project) -> dict:
@@ -72,8 +74,19 @@ class ProjectUpsertRequest(BaseModel):
     is_featured: bool = False
     display_order: int = 0
 
+    @field_validator("github_url", "demo_url")
+    @classmethod
+    def _https_only(cls, value: str | None) -> str | None:
+        """Links are rendered as clickable hrefs on the public site, so only
+        plain https:// URLs are allowed — never javascript:, data:, etc."""
+        if value in (None, ""):
+            return None
+        if not value.lower().startswith("https://") or any(c.isspace() for c in value):
+            raise ValueError("must be an https:// URL")
+        return value
 
-@router.put("/projects")
+
+@router.put("/projects", dependencies=_admin)
 def upsert_project(request: ProjectUpsertRequest, db: Session = Depends(get_db)):
     """
     Admin-only content ingestion endpoint (upsert by slug) — this is what lets
@@ -103,7 +116,7 @@ class DocumentUpsertRequest(BaseModel):
     project_slug: str | None = None
 
 
-@router.put("/documents")
+@router.put("/documents", dependencies=_admin)
 def upsert_document(request: DocumentUpsertRequest, db: Session = Depends(get_db)):
     """Upsert by title. Clears any existing embedding on content change, so
     embed_documents.py's "WHERE embedding IS NULL" picks it back up."""
@@ -139,7 +152,7 @@ def upsert_document(request: DocumentUpsertRequest, db: Session = Depends(get_db
     return {"created": created, "document": _document_to_dict(doc)}
 
 
-@router.get("/documents")
+@router.get("/documents", dependencies=_admin)
 def list_documents(db: Session = Depends(get_db)):
     """Lists every document, regardless of embedding status — used for admin/
     cleanup tooling (e.g. finding orphaned rows after a title rename in
@@ -148,7 +161,7 @@ def list_documents(db: Session = Depends(get_db)):
     return [_document_to_dict(d) for d in docs]
 
 
-@router.get("/documents/unembedded")
+@router.get("/documents/unembedded", dependencies=_admin)
 def list_unembedded_documents(db: Session = Depends(get_db)):
     """Used by embed_documents.py to find rows needing a fresh embedding,
     without that script needing its own direct DB session."""
@@ -156,7 +169,7 @@ def list_unembedded_documents(db: Session = Depends(get_db)):
     return [_document_to_dict(d) for d in docs]
 
 
-@router.delete("/documents/{document_id}")
+@router.delete("/documents/{document_id}", dependencies=_admin)
 def delete_document(document_id: uuid.UUID, db: Session = Depends(get_db)):
     """Deletes a document by id — used for cleaning up orphaned rows left
     behind when a seed script renames a title (upsert-by-title can't detect
@@ -173,7 +186,7 @@ class EmbeddingUpdateRequest(BaseModel):
     embedding: list[float]
 
 
-@router.put("/documents/{document_id}/embedding")
+@router.put("/documents/{document_id}/embedding", dependencies=_admin)
 def set_document_embedding(document_id: uuid.UUID, request: EmbeddingUpdateRequest, db: Session = Depends(get_db)):
     doc = db.get(PortfolioDocument, document_id)
     if doc is None:

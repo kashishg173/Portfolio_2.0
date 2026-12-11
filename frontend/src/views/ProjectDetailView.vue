@@ -4,6 +4,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { getProject } from '../lib/api'
 import { projectScreenshots, projectInternalDemos } from '../data/profile'
+import { safeUrl } from '../lib/safeUrl'
 
 const route = useRoute()
 const project = ref(null)
@@ -42,10 +43,10 @@ const internalDemo = computed(() => projectInternalDemos[route.params.slug])
             <li v-for="tech in project.tech_stack" :key="tech" class="chip">{{ tech }}</li>
           </ul>
 
-          <div v-if="internalDemo || project.demo_url || project.github_url" class="mt-8 flex flex-wrap gap-3">
+          <div v-if="internalDemo || safeUrl(project.demo_url) || safeUrl(project.github_url)" class="mt-8 flex flex-wrap gap-3">
             <RouterLink v-if="internalDemo" :to="internalDemo" class="btn-primary">Try it live <span aria-hidden="true">&rarr;</span></RouterLink>
-            <a v-if="project.demo_url" :href="project.demo_url" target="_blank" rel="noopener" class="btn-primary">Live site <span aria-hidden="true">&#8599;</span></a>
-            <a v-if="project.github_url" :href="project.github_url" target="_blank" rel="noopener" class="btn-secondary">Source code <span aria-hidden="true">&#8599;</span></a>
+            <a v-if="safeUrl(project.demo_url)" :href="safeUrl(project.demo_url)" target="_blank" rel="noopener" class="btn-primary">Live site <span aria-hidden="true">&#8599;</span></a>
+            <a v-if="safeUrl(project.github_url)" :href="safeUrl(project.github_url)" target="_blank" rel="noopener" class="btn-secondary">Source code <span aria-hidden="true">&#8599;</span></a>
           </div>
         </div>
       </div>

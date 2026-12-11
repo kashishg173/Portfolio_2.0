@@ -230,7 +230,7 @@ function newChat() {
         <button type="submit" :disabled="loading || !inputValue.trim()" class="btn-primary send-btn">Send</button>
       </div>
       <div class="mt-2 flex min-h-5 items-start justify-between gap-3 text-xs text-fg-muted">
-        <span class="hidden sm:inline">Enter to send · Shift+Enter for a new line</span>
+        <span>AI-generated from verified notes — may be imperfect.<span class="hidden md:inline"> · Enter to send · Shift+Enter for a new line</span></span>
         <!-- Turnstile mounts here; it stays invisible unless a check needs a click -->
         <div ref="turnstileRef"></div>
         <span class="ml-auto" aria-live="polite">
