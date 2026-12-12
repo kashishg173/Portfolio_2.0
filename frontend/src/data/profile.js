@@ -18,23 +18,25 @@ export const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${
 export const story = {
   intro:
     'Software Engineer at xFanatical, working remotely since May 2025. I design and build backend services, ' +
-    'enterprise Google Workspace integrations, and RAG-based AI systems — most recently contributing to the ' +
+    'enterprise Google Workspace integrations, and RAG-based AI systems: most recently contributing to the ' +
     'architecture of an enterprise AI assistant (RAG workflows, semantic search, embeddings, vector retrieval, ' +
     'role-aware knowledge access) and delivering a high-risk Service Account automation capability enabling ' +
     'previously unsupported Google Workspace automation through domain-wide delegation.',
   journey: [
     {
-      when: 'May 2025 — Present',
-      title: 'Software Engineer · xFanatical',
-      detail: 'Backend services, Google Workspace integrations and RAG-based AI systems. Remote.',
+      when: 'May 2025 to Present',
+      title: 'Software Engineer',
+      org: 'xFanatical',
+      detail: 'Backend services, Google Workspace integrations and RAG-based AI systems.',
+      tags: ['Remote'],
     },
     {
-      when: '2021 — 2025',
+      when: '2021 to 2025',
       title: 'B.Tech, Computer Science & Engineering',
-      detail: 'Madan Mohan Malaviya University of Technology · CGPA 8.18',
+      org: 'Madan Mohan Malaviya University of Technology',
+      tags: ['CGPA 8.18'],
     },
-  ],
-}
+  ],}
 
 // seal: issuer initials on the wax seal · featured: the AI-relevant ones (gold seal)
 export const certifications = [

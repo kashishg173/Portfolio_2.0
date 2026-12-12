@@ -25,7 +25,7 @@ async def _all_projects(request: Request) -> list[dict]:
             _cache["projects"] = await rag_service.list_projects()
         except rag_service.RagUnavailable:
             if _cache["projects"] is None:
-                raise HTTPException(status_code=503, detail="Projects are temporarily unavailable — please try again shortly.")
+                raise HTTPException(status_code=503, detail="Projects are temporarily unavailable: please try again shortly.")
             # serve the last good copy rather than failing
         else:
             _cache["at"] = time.time()

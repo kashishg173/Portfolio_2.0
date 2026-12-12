@@ -31,7 +31,7 @@ if os.environ.get("ID_TOKEN"):
 PROJECTS = [
     {
         "slug": "hireme-ai",
-        "name": "HireMe AI — RAG-Powered Portfolio Assistant",
+        "name": "HireMe AI: RAG-Powered Portfolio Assistant",
         "summary": (
             "This portfolio's own AI assistant: answers questions about my experience grounded in "
             "verified portfolio content, with the retrieved sources shown under every answer."
@@ -53,7 +53,7 @@ PROJECTS = [
     },
     {
         "slug": "lms-ai",
-        "name": "LMS AI — Multi-Tenant AI CRM Platform",
+        "name": "LMS AI: Multi-Tenant AI CRM Platform",
         "summary": (
             "A multi-tenant AI-enabled CRM platform supporting 3 user roles, secure authentication, "
             "and tenant-isolated access to business data."
@@ -119,8 +119,8 @@ DOCUMENTS = [
         "xFanatical / Software Engineer",
         "Current role at xFanatical: Service Account automation (key achievement)",
         "Kashish's key achievement at xFanatical was contributing significantly to delivering a "
-        "high-risk Service Account automation capability — across research, technical design, "
-        "development, testing, and code reviews — to enable previously unsupported Google Workspace "
+        "high-risk Service Account automation capability: across research, technical design, "
+        "development, testing, and code reviews: to enable previously unsupported Google Workspace "
         "automation use cases through domain-wide delegation.",
         None,
     ),
@@ -173,7 +173,7 @@ DOCUMENTS = [
         "resume",
         "xFanatical / Software Engineer Trainee",
         "Trainee role at xFanatical: full-stack development",
-        "Kashish's role before his current Software Engineer position was Software Engineer "
+        "Kashish's role before her current Software Engineer position was Software Engineer "
         "Trainee at xFanatical (May 2025 - August 2025, remote). In that role, Kashish built "
         "full-stack applications using Vue.js, Vuetify, Node.js, Express.js, and MongoDB while "
         "learning enterprise software development practices in an Agile environment.",
@@ -319,7 +319,7 @@ DOCUMENTS = [
         "resume",
         "Skills / Software Engineering",
         "Software engineering practices and methodology",
-        "Kashish follows the Agile/Scrum development methodology. His software engineering "
+        "Kashish follows the Agile/Scrum development methodology. Her software engineering "
         "practices and experience include object-oriented programming (OOP), system design, "
         "technical documentation, testing, code reviews, and data structures & algorithms.",
         None,
@@ -339,7 +339,7 @@ DOCUMENTS = [
         "Achievements",
         "Academic and community achievements",
         "Kashish achieved All India Rank 13 in the NPTEL 'Programming in Modern C++' exam and AIR 41 "
-        "in NPTEL 'Introduction to Machine Learning'. He presented a session on Generative AI as a "
+        "in NPTEL 'Introduction to Machine Learning'. She presented a session on Generative AI as a "
         "speaker at a GDSC event on May 27, 2024, and has solved 400+ questions on GeeksForGeeks and "
         "Code360.",
         None,

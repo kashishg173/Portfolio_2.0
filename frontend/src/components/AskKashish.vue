@@ -122,7 +122,7 @@ async function submit(text) {
     addAnswer(result.answer, { sources: result.sources, fallback })
   } catch (e) {
     if (e.status === 429 && /today/.test(e.detail ?? '')) remaining.value = 0
-    addAnswer(e.detail || 'Something went wrong — please try again.', { fallback: true })
+    addAnswer(e.detail || 'Something went wrong: please try again.', { fallback: true })
   } finally {
     loading.value = false
     scrollToBottom()
@@ -161,7 +161,7 @@ function newChat() {
     <!-- empty state -->
     <div v-if="messages.length === 0" class="flex flex-1 flex-col justify-center overflow-y-auto py-4">
       <p class="empty-title">Ask me anything about my work.</p>
-      <p class="mt-2 text-sm text-fg-muted">Answers come only from verified portfolio facts — every reply shows its sources.</p>
+      <p class="mt-2 text-sm text-fg-muted">Answers come only from verified portfolio facts: every reply shows its sources.</p>
       <div class="mt-6 flex flex-wrap gap-2.5">
         <button
           v-for="item in SUGGESTED_QUESTIONS"
@@ -230,7 +230,7 @@ function newChat() {
         <button type="submit" :disabled="loading || !inputValue.trim()" class="btn-primary send-btn">Send</button>
       </div>
       <div class="mt-2 flex min-h-5 items-start justify-between gap-3 text-xs text-fg-muted">
-        <span>AI-generated from verified notes — may be imperfect.<span class="hidden md:inline"> · Enter to send · Shift+Enter for a new line</span></span>
+        <span>AI-generated from verified notes: may be imperfect.<span class="hidden md:inline"> · Enter to send · Shift+Enter for a new line</span></span>
         <!-- Turnstile mounts here; it stays invisible unless a check needs a click -->
         <div ref="turnstileRef"></div>
         <span class="ml-auto" aria-live="polite">

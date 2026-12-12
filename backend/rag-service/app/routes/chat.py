@@ -41,14 +41,14 @@ MIN_RELEVANT_SIMILARITY = 0.08
 OFF_TOPIC_THRESHOLD = 0.20
 
 GREETING_REPLY = (
-    "Hi! I'm Kashish's portfolio assistant. Ask me about his projects, skills, "
+    "Hi! I'm Kashish's portfolio assistant. Ask me about her projects, skills, "
     "or experience."
 )
 BUDGET_REPLY = (
-    "The owl is resting — today's question allowance is used up. "
+    "The owl is resting: today's question allowance is used up. "
     "Please try again tomorrow, or reach Kashish directly via the Contact section."
 )
-UNAVAILABLE_REPLY = "I can't answer right now — please try again in a moment."
+UNAVAILABLE_REPLY = "I can't answer right now: please try again in a moment."
 
 _GREETINGS = {
     "hi", "hii", "hey", "hello", "hola", "yo", "namaste", "good morning",

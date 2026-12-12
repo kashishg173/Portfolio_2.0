@@ -37,7 +37,7 @@ async def chat(body: ChatRequest, request: Request):
     try:
         result = await rag_service.chat(message)
     except rag_service.RagUnavailable:
-        raise HTTPException(status_code=503, detail="I can't answer right now — please try again in a moment.")
+        raise HTTPException(status_code=503, detail="I can't answer right now: please try again in a moment.")
 
     if result.get("status") in ("ok", "no_answer"):
         await guards.cache_set(message, result)

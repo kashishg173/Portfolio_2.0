@@ -10,8 +10,8 @@ const props = defineProps({
 })
 
 // "LMS AI — Multi-Tenant AI CRM Platform" → title + descriptor
-const title = computed(() => props.project.name.split(' — ')[0])
-const kicker = computed(() => props.project.name.split(' — ')[1] || projectCategories[props.project.slug] || '')
+const title = computed(() => props.project.name.split(': ')[0])
+const kicker = computed(() => props.project.name.split(': ')[1] || projectCategories[props.project.slug] || '')
 const screenshot = computed(() => projectScreenshots[props.project.slug])
 const internalDemo = computed(() => projectInternalDemos[props.project.slug])
 const stack = computed(() => props.project.tech_stack || [])

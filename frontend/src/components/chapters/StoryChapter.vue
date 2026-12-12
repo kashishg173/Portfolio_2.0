@@ -27,9 +27,13 @@ import { story, contactLinks, toolkit } from '../../data/profile'
         <ol class="journey mt-7 space-y-8">
           <li v-for="step in story.journey" :key="step.title" class="relative pl-8">
             <span class="journey__marker" aria-hidden="true"></span>
-            <p class="text-sm font-medium text-fg-muted">{{ step.when }}</p>
-            <h3 class="heading-3 mt-1">{{ step.title }}</h3>
-            <p class="mt-1.5 text-[0.9375rem]">{{ step.detail }}</p>
+            <p class="journey__when">{{ step.when }}</p>
+            <h3 class="heading-3 mt-1.5">{{ step.title }}</h3>
+            <p class="journey__org">{{ step.org }}</p>
+            <p v-if="step.detail" class="mt-2 max-w-[52ch] text-[0.9375rem]">{{ step.detail }}</p>
+            <ul v-if="step.tags?.length" class="mt-3 flex flex-wrap gap-2" aria-label="Details">
+              <li v-for="tag in step.tags" :key="tag" class="journey__tag">{{ tag }}</li>
+            </ul>
           </li>
         </ol>
       </div>
@@ -74,6 +78,30 @@ import { story, contactLinks, toolkit } from '../../data/profile'
   bottom: 0.6rem;
   width: 1px;
   background: var(--line-strong);
+}
+
+.journey__when {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.journey__org {
+  margin-top: 0.15rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--fg-muted);
+}
+
+.journey__tag {
+  padding: 0.15rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--fg);
 }
 
 .journey__marker {

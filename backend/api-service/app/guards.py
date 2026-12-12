@@ -105,7 +105,7 @@ class MemoryLimiter:
         count = self._counts.get(ip, 0) + 1
         self._counts[ip] = count
         if count > self.per_minute:
-            raise HTTPException(status_code=429, detail="Too many requests — please slow down.", headers={"Retry-After": "60"})
+            raise HTTPException(status_code=429, detail="Too many requests: please slow down.", headers={"Retry-After": "60"})
 
 
 read_limiter = MemoryLimiter(READ_LIMIT_PER_MINUTE)
@@ -153,11 +153,11 @@ async def verify_turnstile(token: str | None, ip: str) -> None:
                 )
             ).json()
     except (httpx.HTTPError, ValueError):
-        raise HTTPException(status_code=503, detail="Couldn't verify the request right now — please try again.")
+        raise HTTPException(status_code=503, detail="Couldn't verify the request right now: please try again.")
     if not result.get("success"):
-        raise HTTPException(status_code=403, detail="Human check failed — please refresh the page and try again.")
+        raise HTTPException(status_code=403, detail="Human check failed: please refresh the page and try again.")
     if TURNSTILE_HOSTNAMES and str(result.get("hostname", "")).lower() not in TURNSTILE_HOSTNAMES:
-        raise HTTPException(status_code=403, detail="Human check failed — please refresh the page and try again.")
+        raise HTTPException(status_code=403, detail="Human check failed: please refresh the page and try again.")
 
 
 # ───────── per-visitor question limits (Redis) ─────────
@@ -186,7 +186,7 @@ async def enforce_rate_limit(ip: str) -> int:
         pipe.expire(day_key, 24 * 3600)
         per_minute, _, per_day, _ = await pipe.execute()
     except redis.RedisError:
-        raise HTTPException(status_code=503, detail="The assistant is temporarily unavailable — please try again shortly.")
+        raise HTTPException(status_code=503, detail="The assistant is temporarily unavailable: please try again shortly.")
     if per_day > RATE_LIMIT_PER_DAY:
         raise HTTPException(
             status_code=429,
@@ -195,7 +195,7 @@ async def enforce_rate_limit(ip: str) -> int:
     if per_minute > RATE_LIMIT_PER_MINUTE:
         raise HTTPException(
             status_code=429,
-            detail="You're asking a little fast — please wait a minute and try again.",
+            detail="You're asking a little fast: please wait a minute and try again.",
             headers={"Retry-After": "60"},
         )
     return max(0, RATE_LIMIT_PER_DAY - per_day)

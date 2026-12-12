@@ -30,7 +30,7 @@ const isActive = (link) => (link.to.hash ? route.path === '/' && route.hash === 
 <template>
   <header class="header night fixed inset-x-0 top-0 z-40" :class="{ 'is-solid': scrolled || menuOpen || route.path !== '/' }">
     <div class="container-page flex h-16 items-center justify-between md:h-18">
-      <RouterLink to="/" class="group flex items-center gap-3" aria-label="Kashish Gupta — home">
+      <RouterLink to="/" class="group flex items-center gap-3" aria-label="Kashish Gupta: home">
         <!-- the quill from the entrance, as a thin gold line mark -->
         <svg class="quill h-10 w-7 text-accent" viewBox="0 0 22 34" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true">
           <path d="M3 33 C 7 22, 12 12, 20 1" />

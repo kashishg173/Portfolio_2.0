@@ -18,8 +18,8 @@ onMounted(async () => {
   }
 })
 
-const title = computed(() => project.value?.name.split(' — ')[0])
-const descriptor = computed(() => project.value?.name.split(' — ')[1] || '')
+const title = computed(() => project.value?.name.split(': ')[0])
+const descriptor = computed(() => project.value?.name.split(': ')[1] || '')
 const screenshot = computed(() => projectScreenshots[route.params.slug])
 const internalDemo = computed(() => projectInternalDemos[route.params.slug])
 </script>

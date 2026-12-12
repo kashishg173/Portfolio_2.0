@@ -23,7 +23,7 @@ const waiting = computed(() => introPhase?.value === 'gate')
           Building <em>intelligent</em> things for the real world.
         </h1>
         <p class="prose-width lead mt-7 text-fg-body animate-fade-up" style="animation-delay: 220ms">
-          I turn complex problems into thoughtful, reliable software — from AI-powered products to scalable applications.
+          I turn complex problems into thoughtful, reliable software: from AI-powered products to scalable applications.
         </p>
         <div class="mt-10 flex flex-wrap gap-3 animate-fade-up" style="animation-delay: 300ms">
           <RouterLink :to="{ path: '/', hash: '#work' }" class="btn-primary">Explore My Work <span aria-hidden="true">&rarr;</span></RouterLink>
@@ -34,7 +34,7 @@ const waiting = computed(() => introPhase?.value === 'gate')
 
     <!-- journey map: a slim supporting band linking down to the work -->
     <div class="container-page relative pb-12 animate-fade-up" style="animation-delay: 460ms">
-      <RouterLink :to="{ path: '/', hash: '#work' }" class="journey" aria-label="The map of my journey — jump to my work">
+      <RouterLink :to="{ path: '/', hash: '#work' }" class="journey" aria-label="The map of my journey: jump to my work">
         <span class="journey__map" :style="{ backgroundImage: `url(${map})` }" aria-hidden="true"></span>
         <span class="journey__label"><span aria-hidden="true">&#10022;</span> The Map of My Journey</span>
         <span class="journey__caption">Every project marks another destination <span aria-hidden="true">&rarr;</span></span>
