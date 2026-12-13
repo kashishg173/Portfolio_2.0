@@ -30,7 +30,7 @@ async def list_projects() -> list[dict]:
     """Calls rag-service's internal API — api-service never touches the
     database directly, keeping the two services independently deployable."""
     try:
-        async with await _client() as client:
+        async with await _client(timeout=45.0) as client:
             response = await client.get("/internal/portfolio/projects")
             response.raise_for_status()
             return response.json()
@@ -44,7 +44,7 @@ async def chat(message: str, top_k: int = 5) -> dict:
     but the frontend still goes through api-service for it, same as
     projects, to keep one consistent entry point."""
     try:
-        async with await _client(timeout=30.0) as client:
+        async with await _client(timeout=55.0) as client:
             response = await client.post("/chat", json={"message": message, "top_k": top_k})
             response.raise_for_status()
             return response.json()

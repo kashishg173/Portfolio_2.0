@@ -135,6 +135,26 @@ async def cache_set(message: str, response: dict) -> None:
         pass
 
 
+# ───────── shared JSON cache for public reads (Redis) ─────────
+
+SHARED_KEEP_SECONDS = 7 * 24 * 3600  # stale copies kept a week as an outage fallback
+
+
+async def shared_get(name: str):
+    try:
+        hit = await _redis.get(f"api:shared:v{CACHE_VERSION}:{name}")
+    except redis.RedisError:
+        return None
+    return json.loads(hit) if hit else None
+
+
+async def shared_set(name: str, value) -> None:
+    try:
+        await _redis.set(f"api:shared:v{CACHE_VERSION}:{name}", json.dumps(value), ex=SHARED_KEEP_SECONDS)
+    except redis.RedisError:
+        pass
+
+
 # ───────── bot check ─────────
 
 async def verify_turnstile(token: str | None, ip: str) -> None:
