@@ -31,3 +31,8 @@ venv/
 docs/architecture.md
 docs/product-design-brief.md
 docs/build-plan.md
+# Personal deployment notes (not part of the repo)
+deploy.md
+
+# Firebase CLI deploy cache (local only)
+.firebase/
