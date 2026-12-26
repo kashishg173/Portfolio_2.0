@@ -39,7 +39,7 @@ QUESTIONS = [
         "What did you build with RAG?",
         "Designed RAG architecture and semantic search for xFanatical's enterprise knowledge "
         "assistants, and built the RAG-powered CRM Copilot in LMS AI.",
-        ["Current role at xFanatical: RAG and AI initiatives", "LMS AI: RAG-powered CRM Copilot"],
+        ["Current role at xFanatical: RAG and AI initiatives", "LMS AI: RAG Q&A system", "HireMe AI: RAG-powered portfolio assistant"],
         False,
     ),
     (
@@ -62,14 +62,14 @@ QUESTIONS = [
         "Tell me about the LMS AI project.",
         "A multi-tenant CRM and lead management platform with 3 user roles, RBAC, a RAG-powered "
         "CRM Copilot, and an AI Email Composer, built with Next.js, React, and FastAPI.",
-        ["LMS AI: multi-tenant CRM platform"],
+        ["LMS AI: multi-tenant AI CRM platform"],
         False,
     ),
     (
         "qa",
         "What backend technologies do you use?",
         "Node.js, Express.js, REST API design, MongoDB, MySQL, Redis.",
-        ["Backend and database skills"],
+        ["Backend and API skills"],
         False,
     ),
     (
@@ -102,7 +102,7 @@ QUESTIONS = [
         "What AI/ML frameworks have you used?",
         "TensorFlow, BERT, Scikit-learn, OpenCV, Streamlit, Pandas, NumPy; experience with "
         "machine learning, deep learning, and large language models.",
-        ["AI and machine learning skills"],
+        ["AI and GenAI skills"],
         False,
     ),
     (
@@ -134,7 +134,7 @@ QUESTIONS = [
         "qa",
         "What frontend technologies do you know?",
         "Vue.js, Vuetify, Pinia, HTML5, CSS3.",
-        ["Programming languages and frontend skills"],
+        ["Frontend skills"],
         False,
     ),
     (
@@ -167,21 +167,21 @@ QUESTIONS = [
         "Have you done any service account or IAM work?",
         "Yes — architected Service Account automations including domain-wide delegation, ACL "
         "management, and rollback mechanisms.",
-        ["Current role at xFanatical: Service Account automation"],
+        ["Current role at xFanatical: Service Account automation (key achievement)", "Security and identity skills"],
         False,
     ),
     (
         "retrieval",
         "What programming languages do you know?",
         "Python, JavaScript, SQL, C, C++.",
-        ["Programming languages and frontend skills"],
+        ["Programming languages"],
         False,
     ),
     (
         "retrieval",
-        "How many REST APIs has LMS AI integrated?",
-        "20+ REST APIs, integrated with a strongly typed frontend using TanStack React Query.",
-        ["LMS AI: API and frontend architecture"],
+        "How many API endpoints does LMS AI have?",
+        "49 FastAPI endpoints in total, 8 of them AI-specific.",
+        ["LMS AI: API and backend architecture"],
         False,
     ),
     (
@@ -255,7 +255,7 @@ QUESTIONS = [
         "What cloud platforms have you worked with?",
         "Google Cloud Platform (GCP), including Google Admin SDK, Workspace APIs, Calendar API, "
         "OAuth 2.0, and IAM.",
-        ["Cloud and Google Workspace skills"],
+        ["Cloud and infrastructure skills"],
         False,
     ),
     (
@@ -277,7 +277,7 @@ QUESTIONS = [
         "qa",
         "What user roles does LMS AI support?",
         "3 user roles with role-based access control (RBAC) and secure authentication.",
-        ["LMS AI: multi-tenant CRM platform"],
+        ["LMS AI: multi-tenant AI CRM platform"],
         False,
     ),
     (
@@ -300,7 +300,7 @@ QUESTIONS = [
         "qa",
         "What databases have you used?",
         "MongoDB, MySQL, and Redis.",
-        ["Backend and database skills"],
+        ["Database and data skills"],
         False,
     ),
     (
@@ -349,7 +349,7 @@ QUESTIONS = [
         "retrieval",
         "What APIs has Kashish built?",
         "15+ RESTful APIs with MongoDB at xFanatical, and 20+ REST APIs integrated in LMS AI.",
-        ["Current role at xFanatical: backend API development", "LMS AI: API and frontend architecture"],
+        ["Current role at xFanatical: backend API development", "LMS AI: API and backend architecture"],
         False,
     ),
     (

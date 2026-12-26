@@ -28,7 +28,7 @@ const upcomingDemos = [
         <h1 class="mt-4 text-[clamp(2.5rem,6vw,3.75rem)] leading-[1.08]">Ask Kashish.</h1>
         <p class="prose-width lead mt-5">
           Ask Kashish anything about her experience: every answer is grounded in verified portfolio
-          facts, with sources shown below the answer.
+          facts.
         </p>
       </div>
     </header>

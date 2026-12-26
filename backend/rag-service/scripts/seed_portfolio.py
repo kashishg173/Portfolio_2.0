@@ -34,7 +34,7 @@ PROJECTS = [
         "name": "HireMe AI: RAG-Powered Portfolio Assistant",
         "summary": (
             "This portfolio's own AI assistant: answers questions about my experience grounded in "
-            "verified portfolio content, with the retrieved sources shown under every answer."
+            "verified portfolio content."
         ),
         "architecture_notes": (
             "Vue 3 frontend talking to three FastAPI services: a public api-service, a rag-service "
@@ -194,8 +194,7 @@ DOCUMENTS = [
         "Project / HireMe AI",
         "HireMe AI: RAG-powered portfolio assistant",
         "HireMe AI is Kashish's portfolio assistant (the 'Ask Kashish' chat on this site). It answers "
-        "questions about Kashish's experience grounded in verified portfolio content and shows the "
-        "retrieved sources under every answer. It is built as a Vue 3 frontend and three FastAPI "
+        "questions about Kashish's experience grounded only in verified portfolio content. It is built as a Vue 3 frontend and three FastAPI "
         "services: a public API service, a RAG service that owns a PostgreSQL + pgvector database "
         "and computes local sentence-transformers (all-MiniLM-L6-v2) embeddings for vector "
         "retrieval, and an LLM worker that generates answers with Google Gemini. It includes an "
