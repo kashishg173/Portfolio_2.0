@@ -2,6 +2,7 @@
 import { inject, computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import LibraryBackdrop from '../LibraryBackdrop.vue'
+import HeroAsk from '../HeroAsk.vue'
 import map from '../../assets/intro/parchment-map.webp'
 
 // Hold the entrance animation while the feather gate is still showing.
@@ -28,6 +29,9 @@ const waiting = computed(() => introPhase?.value === 'gate')
         <div class="mt-10 flex flex-wrap gap-3 animate-fade-up" style="animation-delay: 300ms">
           <RouterLink :to="{ path: '/', hash: '#work' }" class="btn-primary">Explore My Work <span aria-hidden="true">&rarr;</span></RouterLink>
           <RouterLink :to="{ path: '/', hash: '#story' }" class="btn-secondary">My Story</RouterLink>
+        </div>
+        <div class="mt-8 animate-fade-up" style="animation-delay: 380ms">
+          <HeroAsk />
         </div>
       </div>
     </div>

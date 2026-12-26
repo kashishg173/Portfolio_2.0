@@ -29,12 +29,14 @@ export const story = {
       org: 'xFanatical',
       detail: 'Backend services, Google Workspace integrations and RAG-based AI systems.',
       tags: ['Remote'],
+      ask: 'What is your current role?',
     },
     {
       when: '2021 to 2025',
       title: 'B.Tech, Computer Science & Engineering',
       org: 'Madan Mohan Malaviya University of Technology',
       tags: ['CGPA 8.18'],
+      ask: "What's your educational background?",
     },
   ],}
 
@@ -85,4 +87,13 @@ export const projectCategories = {
   'hireme-ai': 'AI',
   'lms-ai': 'AI',
   'hand-distance-game': 'Computer Vision',
+}
+
+// "Ask about this" questions for project cards. Each was checked against the
+// evaluation suite (answered with the correct source), so a recruiter who
+// clicks one gets a real answer, not a refusal.
+export const projectQuestions = {
+  'lms-ai': 'Tell me about the LMS AI project.',
+  'hireme-ai': 'What did you build with RAG?',
+  'hand-distance-game': 'Tell me about the hand gesture game project.',
 }

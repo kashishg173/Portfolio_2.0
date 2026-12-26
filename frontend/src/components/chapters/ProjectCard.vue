@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { projectScreenshots, projectInternalDemos, projectCategories } from '../../data/profile'
+import { projectScreenshots, projectInternalDemos, projectCategories, projectQuestions } from '../../data/profile'
 import { safeUrl } from '../../lib/safeUrl'
 
 const props = defineProps({
@@ -14,6 +14,7 @@ const title = computed(() => props.project.name.split(': ')[0])
 const kicker = computed(() => props.project.name.split(': ')[1] || projectCategories[props.project.slug] || '')
 const screenshot = computed(() => projectScreenshots[props.project.slug])
 const internalDemo = computed(() => projectInternalDemos[props.project.slug])
+const askQuestion = computed(() => projectQuestions[props.project.slug] || `Tell me about the ${title.value} project.`)
 const stack = computed(() => props.project.tech_stack || [])
 const detail = computed(() => `/projects/${props.project.slug}`)
 </script>
@@ -49,6 +50,7 @@ const detail = computed(() => `/projects/${props.project.slug}`)
           <div class="pcard__actions">
             <span class="pcard__cta">Case study <span aria-hidden="true">&rarr;</span></span>
             <RouterLink v-if="internalDemo" :to="internalDemo" class="pcard__aux">Try it live</RouterLink>
+            <RouterLink v-else :to="{ path: '/ai-lab', query: { q: askQuestion, from: 'project-card' } }" class="pcard__aux">Ask about this &rarr;</RouterLink>
             <a v-if="safeUrl(project.demo_url)" :href="safeUrl(project.demo_url)" target="_blank" rel="noopener" class="pcard__aux">Live site &#8599;</a>
             <a v-if="safeUrl(project.github_url)" :href="safeUrl(project.github_url)" target="_blank" rel="noopener" class="pcard__aux">Source &#8599;</a>
           </div>

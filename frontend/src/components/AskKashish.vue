@@ -2,17 +2,20 @@
 import { ref, computed, nextTick, watch, onMounted, onBeforeUnmount } from 'vue'
 import { sendChatMessage } from '../lib/api'
 import { createTurnstile } from '../lib/turnstile'
+import { useRoute, useRouter } from 'vue-router'
 import { gmailComposeUrl } from '../data/profile'
 
 const MAX_CHARS = 400 // must match api-service's MAX_MESSAGE_CHARS
 const NO_ANSWER = "I don't have verified information for that."
 const WORD_MS = 28 // typewriter speed
 
+// Recruiter-oriented starters. Each one passed the evaluation suite (answered
+// with the correct source), so a first click never ends in a refusal.
 const SUGGESTED_QUESTIONS = [
+  { title: 'Current role', question: 'What is your current role?' },
   { title: 'RAG experience', question: 'What did you build with RAG?' },
-  { title: 'Current role', question: 'What is your current role at xFanatical?' },
-  { title: 'LMS AI project', question: 'Tell me about the LMS AI project.' },
-  { title: 'Tech stack', question: 'What backend technologies do you use?' },
+  { title: 'Flagship project', question: 'Tell me about the LMS AI project.' },
+  { title: 'Achievements', question: 'What academic achievements do you have?' },
 ]
 
 // { id, role: 'user' | 'assistant', text, words?, shown?, fallback?, copied? }
@@ -30,8 +33,18 @@ let typingTimer = null
 const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const nearLimit = computed(() => inputValue.value.length > MAX_CHARS - 80)
 
+const route = useRoute()
+const router = useRouter()
+
 onMounted(() => {
   turnstile = createTurnstile(turnstileRef.value)
+  // "Ask about this" links (home page, project cards) arrive as ?q=...
+  const q = typeof route.query.q === 'string' ? route.query.q.trim().slice(0, MAX_CHARS) : ''
+  if (q) {
+    const from = typeof route.query.from === 'string' ? route.query.from : 'link'
+    router.replace({ query: {} }) // don't re-ask on refresh
+    submit(q, from)
+  }
 })
 onBeforeUnmount(() => {
   turnstile?.destroy()
@@ -91,7 +104,7 @@ function addAnswer(text, { fallback = false } = {}) {
   reveal(messages.value[messages.value.length - 1])
 }
 
-async function submit(text) {
+async function submit(text, from = 'ai-lab') {
   const question = (text ?? inputValue.value).trim().slice(0, MAX_CHARS)
   if (!question || loading.value) return
 
@@ -162,7 +175,7 @@ function newChat() {
           type="button"
           class="pill"
           :title="item.question"
-          @click="submit(item.question)"
+          @click="submit(item.question, 'starter')"
         >
           {{ item.title }}
         </button>

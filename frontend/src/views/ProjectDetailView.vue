@@ -3,7 +3,7 @@ import LibraryBackdrop from '../components/LibraryBackdrop.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { getProject } from '../lib/api'
-import { projectScreenshots, projectInternalDemos } from '../data/profile'
+import { projectScreenshots, projectInternalDemos, projectQuestions } from '../data/profile'
 import { safeUrl } from '../lib/safeUrl'
 
 const route = useRoute()
@@ -22,6 +22,7 @@ const title = computed(() => project.value?.name.split(': ')[0])
 const descriptor = computed(() => project.value?.name.split(': ')[1] || '')
 const screenshot = computed(() => projectScreenshots[route.params.slug])
 const internalDemo = computed(() => projectInternalDemos[route.params.slug])
+const askQuestion = computed(() => projectQuestions[route.params.slug] || `Tell me about the ${title.value} project.`)
 </script>
 
 <template>
@@ -43,10 +44,11 @@ const internalDemo = computed(() => projectInternalDemos[route.params.slug])
             <li v-for="tech in project.tech_stack" :key="tech" class="chip">{{ tech }}</li>
           </ul>
 
-          <div v-if="internalDemo || safeUrl(project.demo_url) || safeUrl(project.github_url)" class="mt-8 flex flex-wrap gap-3">
+          <div class="mt-8 flex flex-wrap gap-3">
             <RouterLink v-if="internalDemo" :to="internalDemo" class="btn-primary">Try it live <span aria-hidden="true">&rarr;</span></RouterLink>
             <a v-if="safeUrl(project.demo_url)" :href="safeUrl(project.demo_url)" target="_blank" rel="noopener" class="btn-primary">Live site <span aria-hidden="true">&#8599;</span></a>
             <a v-if="safeUrl(project.github_url)" :href="safeUrl(project.github_url)" target="_blank" rel="noopener" class="btn-secondary">Source code <span aria-hidden="true">&#8599;</span></a>
+            <RouterLink v-if="!internalDemo" :to="{ path: '/ai-lab', query: { q: askQuestion, from: 'project-page' } }" class="btn-secondary">Ask about this project <span aria-hidden="true">&rarr;</span></RouterLink>
           </div>
         </div>
       </div>
