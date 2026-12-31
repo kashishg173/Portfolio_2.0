@@ -1,4 +1,4 @@
-# HireMe AI
+# Personal Portfolio Website
 
 Interactive AI portfolio with a RAG-backed "Ask Kashish" chat assistant. Vue 3 frontend, FastAPI services (api, rag, llm-worker), Postgres/pgvector, Redis, Gemini.
 

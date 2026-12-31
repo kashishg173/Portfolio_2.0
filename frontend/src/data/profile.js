@@ -2,7 +2,12 @@
 // the API; everything here is factual and mirrors the resume.
 
 import lmsAi from '../assets/projects/lms-ai.webp'
-import hiremeAi from '../assets/projects/hireme-ai.webp'
+import portfolioSite from '../assets/projects/portfolio-website.webp'
+import portfolioSiteWebm from '../assets/projects/portfolio-website.webm'
+import portfolioSiteMp4 from '../assets/projects/portfolio-website.mp4'
+import handGame from '../assets/projects/hand-distance-game.webp'
+import handGameWebm from '../assets/projects/hand-distance-game.webm'
+import handGameMp4 from '../assets/projects/hand-distance-game.mp4'
 
 export const contactLinks = {
   email: 'kashishg173@gmail.com',
@@ -73,18 +78,26 @@ export const toolkit = [
 // show an engraved placeholder instead of an invented image.
 export const projectScreenshots = {
   'lms-ai': lmsAi,
-  'hireme-ai': hiremeAi,
+  'portfolio-website': portfolioSite,
+  'hand-distance-game': handGame,
+}
+
+// Short muted screen recordings of the real product, played on hover (cards)
+// or automatically (project pages). WebM first, MP4 for Safari.
+export const projectVideos = {
+  'portfolio-website': { webm: portfolioSiteWebm, mp4: portfolioSiteMp4 },
+  'hand-distance-game': { webm: handGameWebm, mp4: handGameMp4 },
 }
 
 // Internal "try it" links for projects that live inside this site.
 export const projectInternalDemos = {
-  'hireme-ai': '/ai-lab',
+  'portfolio-website': '/ai-lab',
 }
 
 // Category per project slug, used by the "View all" archive filter.
 // Projects not listed here fall under "Other".
 export const projectCategories = {
-  'hireme-ai': 'AI',
+  'portfolio-website': 'Full-Stack · RAG',
   'lms-ai': 'AI',
   'hand-distance-game': 'Computer Vision',
 }
@@ -94,6 +107,6 @@ export const projectCategories = {
 // clicks one gets a real answer, not a refusal.
 export const projectQuestions = {
   'lms-ai': 'Tell me about the LMS AI project.',
-  'hireme-ai': 'What did you build with RAG?',
+  'portfolio-website': 'What did you build with RAG?',
   'hand-distance-game': 'Tell me about the hand gesture game project.',
 }

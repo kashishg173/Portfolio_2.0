@@ -1,7 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink } from 'vue-router'
-import { projectScreenshots, projectInternalDemos, projectCategories, projectQuestions } from '../../data/profile'
+import { projectScreenshots, projectVideos, projectInternalDemos, projectCategories, projectQuestions } from '../../data/profile'
 import { safeUrl } from '../../lib/safeUrl'
 
 const props = defineProps({
@@ -16,6 +16,58 @@ const screenshot = computed(() => projectScreenshots[props.project.slug])
 const internalDemo = computed(() => projectInternalDemos[props.project.slug])
 const askQuestion = computed(() => projectQuestions[props.project.slug] || `Tell me about the ${title.value} project.`)
 const stack = computed(() => props.project.tech_stack || [])
+
+// A short muted recording of the real product: plays while the pointer is
+// over the card (or, on touch screens, while the card is mostly in view).
+// Loads nothing until it first plays; skipped entirely for reduced motion.
+const video = computed(() => projectVideos[props.project.slug])
+const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const showVideo = computed(() => !!video.value && !reduceMotion)
+const videoEl = ref(null)
+const playing = ref(false)
+let observer = null
+
+// The parchment plate covers the bottom of the card. Measure it (collapsed)
+// so the screenshot/video is shown whole in the space above it.
+const plateEl = ref(null)
+const plateH = ref(96)
+const hovered = ref(false)
+let plateObserver = null
+function measurePlate() {
+  if (!hovered.value && plateEl.value) plateH.value = plateEl.value.offsetHeight
+}
+
+function play() {
+  videoEl.value?.play().catch(() => {})
+}
+function enter() {
+  hovered.value = true
+  if (showVideo.value) play()
+}
+function leave() {
+  hovered.value = false
+  if (showVideo.value) stop()
+}
+function stop() {
+  const v = videoEl.value
+  if (!v) return
+  v.pause()
+  v.currentTime = 0
+  playing.value = false
+}
+
+onMounted(() => {
+  measurePlate()
+  plateObserver = new ResizeObserver(measurePlate)
+  plateObserver.observe(plateEl.value)
+  if (!showVideo.value || window.matchMedia('(hover: hover)').matches) return
+  observer = new IntersectionObserver(([e]) => (e.intersectionRatio >= 0.6 ? play() : stop()), { threshold: [0, 0.6] })
+  observer.observe(videoEl.value)
+})
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  plateObserver?.disconnect()
+})
 const detail = computed(() => `/projects/${props.project.slug}`)
 </script>
 
@@ -23,9 +75,36 @@ const detail = computed(() => `/projects/${props.project.slug}`)
   <!-- Image-forward card with a parchment plate (museum-label style).
        The title is the one real link; the cover link only makes the image
        clickable for pointer users. -->
-  <article class="pcard" :class="{ 'is-lead': lead }">
+  <article
+    class="pcard"
+    :class="{ 'is-lead': lead }"
+    :style="{ '--plate-h': `${plateH}px` }"
+    @pointerenter="enter"
+    @pointerleave="leave"
+    @focusin="enter"
+    @focusout="leave"
+  >
     <RouterLink :to="detail" class="pcard__cover" tabindex="-1" aria-hidden="true">
-      <img v-if="screenshot" :src="screenshot" alt="" loading="lazy" class="pcard__img" />
+      <!-- blurred copy fills the card; the real image/video is shown whole above the plate -->
+      <span v-if="screenshot" class="pcard__backdrop" :style="{ backgroundImage: `url(${screenshot})` }"></span>
+      <span v-if="screenshot" class="pcard__frame">
+        <img :src="screenshot" alt="" loading="lazy" class="pcard__img" />
+        <video
+          v-if="showVideo"
+          ref="videoEl"
+          class="pcard__video"
+          :class="{ 'is-playing': playing }"
+          muted
+          loop
+          playsinline
+          preload="none"
+          :poster="screenshot"
+          @playing="playing = true"
+        >
+          <source :src="video.webm" type="video/webm" />
+          <source :src="video.mp4" type="video/mp4" />
+        </video>
+      </span>
       <span v-else class="pcard__placeholder">
         <svg viewBox="0 0 100 100" class="h-16 w-16" fill="none" stroke="currentColor" stroke-width="0.8">
           <circle cx="50" cy="50" r="38" />
@@ -35,7 +114,7 @@ const detail = computed(() => `/projects/${props.project.slug}`)
       </span>
     </RouterLink>
 
-    <div class="pcard__plate day">
+    <div ref="plateEl" class="pcard__plate day">
       <p v-if="kicker" class="pcard__kicker">{{ kicker }}</p>
       <h3 class="pcard__title">
         <RouterLink :to="detail" class="pcard__link">{{ title }}</RouterLink>
@@ -82,16 +161,42 @@ const detail = computed(() => `/projects/${props.project.slug}`)
   display: block;
 }
 
-.pcard__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  transition: transform 0.7s var(--ease-standard);
+.pcard__backdrop {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(22px) brightness(0.45) saturate(0.9);
 }
 
-.pcard:hover .pcard__img {
-  transform: scale(1.05);
+/* the space above the plate; media is shown whole (contain), never cropped */
+.pcard__frame {
+  position: absolute;
+  inset: 12px 12px calc(var(--plate-h, 96px) + 22px) 12px;
+  transition: transform 0.7s var(--ease-standard);
+}
+.pcard:hover .pcard__frame {
+  transform: scale(1.02);
+}
+
+.pcard__img,
+.pcard__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 8px;
+}
+
+/* the recording fades in over the still only once it is actually playing */
+.pcard__video {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.pcard__video.is-playing {
+  opacity: 1;
 }
 
 .pcard__placeholder {

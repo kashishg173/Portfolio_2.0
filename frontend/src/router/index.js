@@ -4,6 +4,8 @@ const routes = [
   { path: '/', name: 'home', component: () => import('../views/HomeView.vue') },
   { path: '/about', redirect: { path: '/', hash: '#story' } },
   { path: '/projects', redirect: { path: '/', hash: '#work' } },
+  // the project was renamed; keep old shared links working
+  { path: '/projects/hireme-ai', redirect: '/projects/portfolio-website' },
   { path: '/projects/:slug', name: 'project-detail', component: () => import('../views/ProjectDetailView.vue') },
   { path: '/ai-lab', name: 'ai-lab', component: () => import('../views/AiLabView.vue') },
 ]

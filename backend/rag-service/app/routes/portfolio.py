@@ -169,6 +169,19 @@ def list_unembedded_documents(db: Session = Depends(get_db)):
     return [_document_to_dict(d) for d in docs]
 
 
+@router.delete("/projects/{slug}", dependencies=_admin)
+def delete_project(slug: str, db: Session = Depends(get_db)):
+    """Deletes a project by slug. Used when a project is renamed (its slug
+    changes, so the upsert creates a new row and the old one must go).
+    Documents that pointed at it are kept, with their project link cleared."""
+    project = db.scalar(select(Project).where(Project.slug == slug))
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+    db.delete(project)
+    db.commit()
+    return {"ok": True}
+
+
 @router.delete("/documents/{document_id}", dependencies=_admin)
 def delete_document(document_id: uuid.UUID, db: Session = Depends(get_db)):
     """Deletes a document by id — used for cleaning up orphaned rows left

@@ -10,7 +10,7 @@ from app.routes import projects, chat
 # hand attackers a map of every endpoint.
 _docs = os.environ.get("ENABLE_API_DOCS") == "1"
 app = FastAPI(
-    title="HireMe AI — API Service",
+    title="Portfolio — API Service",
     docs_url="/docs" if _docs else None,
     redoc_url=None,
     openapi_url="/openapi.json" if _docs else None,

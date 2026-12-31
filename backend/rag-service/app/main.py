@@ -10,7 +10,7 @@ from app.services.embeddings import _get_model
 # is the only public entry point). API docs only when explicitly enabled.
 _docs = os.environ.get("ENABLE_API_DOCS") == "1"
 app = FastAPI(
-    title="HireMe AI — RAG Service",
+    title="Portfolio — RAG Service",
     docs_url="/docs" if _docs else None,
     redoc_url=None,
     openapi_url="/openapi.json" if _docs else None,

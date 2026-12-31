@@ -39,7 +39,7 @@ QUESTIONS = [
         "What did you build with RAG?",
         "Designed RAG architecture and semantic search for xFanatical's enterprise knowledge "
         "assistants, and built the RAG-powered CRM Copilot in LMS AI.",
-        ["Current role at xFanatical: RAG and AI initiatives", "LMS AI: RAG Q&A system", "HireMe AI: RAG-powered portfolio assistant"],
+        ["Current role at xFanatical: RAG and AI initiatives", "LMS AI: RAG Q&A system", "Personal Portfolio Website: RAG-powered chat assistant"],
         False,
     ),
     (

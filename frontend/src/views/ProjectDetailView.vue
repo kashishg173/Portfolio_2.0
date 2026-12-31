@@ -3,7 +3,7 @@ import LibraryBackdrop from '../components/LibraryBackdrop.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { getProject } from '../lib/api'
-import { projectScreenshots, projectInternalDemos, projectQuestions } from '../data/profile'
+import { projectScreenshots, projectVideos, projectInternalDemos, projectQuestions } from '../data/profile'
 import { safeUrl } from '../lib/safeUrl'
 
 const route = useRoute()
@@ -21,6 +21,8 @@ onMounted(async () => {
 const title = computed(() => project.value?.name.split(': ')[0])
 const descriptor = computed(() => project.value?.name.split(': ')[1] || '')
 const screenshot = computed(() => projectScreenshots[route.params.slug])
+const video = computed(() => projectVideos[route.params.slug])
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const internalDemo = computed(() => projectInternalDemos[route.params.slug])
 const askQuestion = computed(() => projectQuestions[route.params.slug] || `Tell me about the ${title.value} project.`)
 </script>
@@ -57,7 +59,20 @@ const askQuestion = computed(() => projectQuestions[route.params.slug] || `Tell 
     <div v-if="project" class="container-page pb-28">
       <!-- the screenshot straddles the night band and the page -->
       <figure v-if="screenshot" class="card relative -mt-28 overflow-hidden p-1.5 md:-mt-36">
-        <img :src="screenshot" :alt="`${title} screenshot`" class="w-full rounded-lg" />
+        <video
+          v-if="video && !reduceMotion"
+          class="w-full rounded-lg"
+          autoplay
+          muted
+          loop
+          playsinline
+          :poster="screenshot"
+          :aria-label="`${title} in use`"
+        >
+          <source :src="video.webm" type="video/webm" />
+          <source :src="video.mp4" type="video/mp4" />
+        </video>
+        <img v-else :src="screenshot" :alt="`${title} screenshot`" class="w-full rounded-lg" />
       </figure>
 
       <div class="mt-16 grid gap-12 lg:gap-16" :class="{ 'lg:grid-cols-2': project.architecture_notes && project.tradeoffs }">

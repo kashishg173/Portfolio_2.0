@@ -30,23 +30,29 @@ if os.environ.get("ID_TOKEN"):
 
 PROJECTS = [
     {
-        "slug": "hireme-ai",
-        "name": "HireMe AI: RAG-Powered Portfolio Assistant",
+        "slug": "portfolio-website",
+        "name": "Personal Portfolio with RAG Assistant",
         "summary": (
-            "This portfolio's own AI assistant: answers questions about my experience grounded in "
-            "verified portfolio content."
+            "A Vue 3 + Pinia front end on Firebase and three FastAPI "
+            "microservices on Cloud Run that scale independently (public API, RAG service on "
+            "PostgreSQL + pgvector, LLM worker on Gemini). The chat assistant answers only from a "
+            "29-document verified knowledge base."
         ),
         "architecture_notes": (
-            "Vue 3 frontend talking to three FastAPI services: a public api-service, a rag-service "
-            "that owns the PostgreSQL + pgvector database (Alembic migrations, local "
-            "sentence-transformers all-MiniLM-L6-v2 embeddings, top-k vector retrieval), and an "
-            "llm-worker-service that generates grounded answers with Google Gemini. Includes an "
-            "evaluation harness (seeded eval questions and scored eval runs through the rag-service "
-            "API) used to tune retrieval settings. Runs locally via Docker Compose with Redis."
+            "Wrote a 53-question eval set covering answers, retrieval, prompt injection and "
+            "off-topic requests. Current results: 50/53 end to end, 25/25 Q&A, 9/9 injection attempts "
+            "refused and 97% top-5 retrieval accuracy. Used it to tune a similarity threshold that "
+            "turns away off-topic questions before they reach the LLM.\n\n"
+            "Repeat questions are answered from a Redis cache, cutting latency from about 9 s to 3 ms. "
+            "Per-visitor rate limits (3/min, 10/day) and a 30-call daily LLM cap keep running costs "
+            "inside free tiers.\n\n"
+            "Secured with fail-closed authentication, per-service least-privilege IAM and CSP headers. "
+            "PostgreSQL (SQL) schema with Alembic migrations; GitHub Actions CI on every push and pull "
+            "request."
         ),
         "tradeoffs": None,
-        "tech_stack": ["Vue 3", "FastAPI", "PostgreSQL", "pgvector", "sentence-transformers", "Gemini", "Redis", "Docker"],
-        "github_url": None,
+        "tech_stack": ["Python", "FastAPI", "Vue 3", "PostgreSQL", "pgvector", "Redis", "GCP"],
+        "github_url": "https://github.com/kashishg173/Portfolio_2.0",
         "demo_url": None,
         "is_featured": True,
         "display_order": 0,
@@ -90,7 +96,7 @@ PROJECTS = [
         "tradeoffs": None,
         "tech_stack": ["Python", "OpenCV", "MediaPipe", "cvzone", "NumPy", "Matplotlib"],
         "github_url": "https://github.com/kashishg173/Game-with-Hand-distance-measurement",
-        "demo_url": None,
+        "demo_url": "https://kashishg173.github.io/Game-with-Hand-distance-measurement/",
         "is_featured": False,
         "display_order": 2,
     },
@@ -191,16 +197,22 @@ DOCUMENTS = [
     ),
     (
         "project",
-        "Project / HireMe AI",
-        "HireMe AI: RAG-powered portfolio assistant",
-        "HireMe AI is Kashish's portfolio assistant (the 'Ask Kashish' chat on this site). It answers "
-        "questions about Kashish's experience grounded only in verified portfolio content. It is built as a Vue 3 frontend and three FastAPI "
-        "services: a public API service, a RAG service that owns a PostgreSQL + pgvector database "
-        "and computes local sentence-transformers (all-MiniLM-L6-v2) embeddings for vector "
-        "retrieval, and an LLM worker that generates answers with Google Gemini. It includes an "
-        "evaluation harness of seeded questions and scored runs used to tune retrieval, and runs via "
-        "Docker Compose with Redis.",
-        "hireme-ai",
+        "Project / Personal Portfolio with RAG Assistant",
+        "Personal Portfolio Website: RAG-powered chat assistant",
+        "Kashish designed and built her personal portfolio with a RAG assistant (this site, with "
+        "the 'Ask Kashish' chat): a Vue 3 + Pinia front end on Firebase and three FastAPI "
+        "microservices on Cloud Run that scale independently (public API, RAG service on PostgreSQL + "
+        "pgvector, LLM worker on Gemini). The chat assistant answers only from a 29-document verified "
+        "knowledge base. She wrote a 53-question eval set covering answers, retrieval, prompt injection "
+        "and off-topic requests; current results are 50/53 end to end, 25/25 Q&A, 9/9 injection "
+        "attempts refused and 97% top-5 retrieval accuracy, and she used it to tune a similarity "
+        "threshold that turns away off-topic questions before they reach the LLM. Repeat questions are "
+        "answered from a Redis cache, cutting latency from about 9 s to 3 ms; per-visitor rate limits "
+        "(3/min, 10/day) and a 30-call daily LLM cap keep running costs inside free tiers. It is secured "
+        "with fail-closed authentication, per-service least-privilege IAM and CSP headers, uses a "
+        "PostgreSQL schema with Alembic migrations, and runs GitHub Actions CI on every push and pull "
+        "request.",
+        "portfolio-website",
     ),
     (
         "project",
@@ -377,6 +389,19 @@ def run():
             response.raise_for_status()
             action = "Inserted" if response.json()["created"] else "Updated"
             print(f"{action} document: {title}")
+
+        # Remove anything no longer in this file (e.g. a renamed project or document),
+        # so stale entries don't linger next to their replacements.
+        keep_slugs = {p["slug"] for p in PROJECTS}
+        for p in client.get("/internal/portfolio/projects").json():
+            if p["slug"] not in keep_slugs:
+                client.delete(f"/internal/portfolio/projects/{p['slug']}").raise_for_status()
+                print(f"Removed old project: {p['slug']}")
+        keep_titles = {d[2] for d in DOCUMENTS}
+        for d in client.get("/internal/portfolio/documents").json():
+            if d["title"] not in keep_titles:
+                client.delete(f"/internal/portfolio/documents/{d['id']}").raise_for_status()
+                print(f"Removed old document: {d['title']}")
 
     print(f"\nDone. {len(PROJECTS)} projects, {len(DOCUMENTS)} documents seeded.")
 
